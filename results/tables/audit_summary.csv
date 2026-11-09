@@ -1,0 +1,8 @@
+,value
+rows (encounters),101766.0
+columns (incl. original target),50.0
+unique patients,71518.0
+positive class (<30) share,0.1116
+columns with explicit missing,7.0
+near-constant columns (>=99%),15.0
+expired/hospice encounters,2423.0

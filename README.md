@@ -1,0 +1,20 @@
+# CENG 463 Take-Home Midterm
+
+## Data
+This repository does not include the dataset. Download **Diabetes 130-US Hospitals for Years 1999–2008**:
+- UCI: https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008
+- Kaggle copy: https://www.kaggle.com/datasets/brandao/diabetes
+
+Place `diabetic_data.csv` (and `IDs_mapping.csv`) into `data/`.
+
+Reference: Strack, B. et al. (2014). Impact of HbA1c Measurement on Hospital Readmission Rates:
+Analysis of 70,000 Clinical Database Patient Records. *BioMed Research International*, 781670.
+
+## Setup
+    pip install -r requirements.txt
+
+## Run
+    cd notebooks
+    jupyter nbconvert --to notebook --execute --inplace 01_data_audit.ipynb
+
+Outputs are written to `results/tables` and `results/figures`.

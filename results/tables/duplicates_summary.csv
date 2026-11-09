@@ -1,0 +1,7 @@
+,value
+duplicated_rows,0
+duplicated_encounter_id,0
+unique_patients,71518
+patients_multi_visit,16773
+rows_from_multi_visit_patients,47021
+max_visits_per_patient,40
