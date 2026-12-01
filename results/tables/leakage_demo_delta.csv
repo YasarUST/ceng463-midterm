@@ -1,0 +1,5 @@
+experiment,delta_cv_roc_auc_mean,delta_val_roc_auc,delta_cv_pr_auc_mean,delta_val_pr_auc
+1 preprocessing on all rows,0.0004,-0.0003,0.001,-0.0006
+2 selection on all rows (ICD),0.0054,0.004,0.0062,0.0036
+3 selection on all rows (noise),0.035,0.0296,0.0151,0.011
+4 future-information feature,0.0675,0.0726,0.043,0.0466

@@ -1,0 +1,9 @@
+experiment,procedure,cv_roc_auc_mean,cv_roc_auc_sd,cv_pr_auc_mean,cv_pr_auc_sd,cv_macro_f1_mean,cv_macro_f1_sd,val_roc_auc,val_pr_auc,val_macro_f1,seconds
+1 preprocessing on all rows,VALID,0.6672,0.0103,0.2229,0.0099,0.5334,0.0051,0.6568,0.2038,0.5297,15.5229
+1 preprocessing on all rows,INVALID,0.6675,0.011,0.2239,0.01,0.5338,0.0056,0.6564,0.2033,0.5301,11.3077
+2 selection on all rows (ICD),VALID,0.6687,0.0078,0.225,0.0092,0.5356,0.0032,0.663,0.2091,0.5362,9.7171
+2 selection on all rows (ICD),INVALID,0.674,0.0086,0.2311,0.0087,0.5377,0.0034,0.6669,0.2127,0.5381,6.0741
+3 selection on all rows (noise),VALID,0.502,0.0095,0.1149,0.0016,0.4206,0.0065,0.4979,0.1126,0.4241,2.4254
+3 selection on all rows (noise),INVALID,0.5371,0.0014,0.13,0.004,0.4347,0.0038,0.5275,0.1236,0.4299,1.3695
+4 future-information feature,VALID,0.6672,0.0103,0.2229,0.0099,0.5334,0.0051,0.6568,0.2038,0.5297,15.6455
+4 future-information feature,INVALID,0.7346,0.0081,0.2659,0.0085,0.5796,0.0041,0.7293,0.2504,0.5771,15.3473
