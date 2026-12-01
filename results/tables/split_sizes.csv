@@ -1,0 +1,5 @@
+split,rows,patients,positives,positive_share,row_share,dev_from_full_pp
+train,59606,42009,6788,0.1139,0.6,-0.0007
+val,19867,13943,2263,0.1139,0.2,0.0019
+test,19870,14038,2263,0.1139,0.2,0.0002
+all,99343,69990,11314,0.1139,1.0,0.0

@@ -1,0 +1,5 @@
+scheme,mean_dev_pp,sd_dev_pp,max_dev_pp,mean_test_rows,sd_test_rows,mean_patient_overlap
+random_row,0.168,0.1472,0.5528,19869.0,0.0,0.4153
+stratified_row,0.0008,0.0,0.0008,19869.0,0.0,0.4143
+random_group,0.1731,0.1158,0.471,19847.5,108.819,0.0
+stratified_group,0.0016,0.0023,0.0085,19869.4333,1.6955,0.0

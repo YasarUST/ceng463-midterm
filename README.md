@@ -16,5 +16,9 @@ Analysis of 70,000 Clinical Database Patient Records. *BioMed Research Internati
 ## Run
     cd notebooks
     jupyter nbconvert --to notebook --execute --inplace 01_data_audit.ipynb
+    jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 02_splits.ipynb
 
-Outputs are written to `results/tables` and `results/figures`.
+Run the notebooks in order. `02_splits.ipynb` (~6 min) writes the fixed train/val/test split to
+`results/splits/split_assignment.csv`; all later notebooks read the split from that file.
+
+Outputs are written to `results/tables`, `results/figures` and `results/splits`.

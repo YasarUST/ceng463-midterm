@@ -2,6 +2,9 @@
 data/*
 !data/.gitkeep
 
+# --- Course material (exam PDF, raw data copy): keep local only ---
+463_Take_Home/
+
 # --- Python ---
 __pycache__/
 *.py[cod]
