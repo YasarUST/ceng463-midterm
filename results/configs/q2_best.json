@@ -1,0 +1,27 @@
+{
+ "Dummy": {
+  "params": {},
+  "threshold": 0.5
+ },
+ "LogReg": {
+  "params": {
+   "C": 0.1,
+   "class_weight": null
+  },
+  "threshold": 0.18
+ },
+ "NaiveBayes": {
+  "params": {
+   "representation": "categorical_10bins",
+   "alpha": 1.0
+  },
+  "threshold": 0.23
+ },
+ "kNN": {
+  "params": {
+   "n_neighbors": 801,
+   "weights": "distance"
+  },
+  "threshold": 0.15
+ }
+}

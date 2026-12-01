@@ -1,0 +1,11 @@
+variant,threshold,t,accuracy,macro_f1,recall_1,precision_1,recall_0,FN,FP,predicted_pos_share,roc_auc
+LogReg | class_weight=None,0.5 (default),0.5,0.885,0.481,0.0119,0.36,0.9973,2236,48,0.0038,0.6554
+LogReg | class_weight=None,tuned,0.18,0.8321,0.5751,0.2386,0.2508,0.9084,1723,1613,0.1084,0.6554
+LogReg | class_weight=balanced,0.5 (default),0.5,0.672,0.5295,0.5342,0.1812,0.6897,1054,5463,0.3358,0.658
+LogReg | class_weight=balanced,tuned,0.65,0.8368,0.5727,0.2223,0.2533,0.9158,1760,1483,0.1,0.658
+kNN | all rows,0.5 (default),0.5,0.8861,0.4698,0.0,0.0,1.0,2263,0,0.0,0.6414
+kNN | all rows,tuned,0.15,0.8399,0.5642,0.1953,0.2454,0.9228,1821,1359,0.0907,0.6414
+kNN | undersampled 1:1,0.5 (default),0.5,0.6667,0.5184,0.4909,0.1688,0.6893,1152,5470,0.3313,0.6358
+kNN | undersampled 1:1,tuned,0.54,0.809,0.5658,0.266,0.22,0.8788,1661,2134,0.1377,0.6358
+Dummy (reference),0.5 (default),0.5,0.8861,0.4698,0.0,0.0,1.0,2263,0,0.0,0.5
+Dummy (reference),tuned,0.5,0.8861,0.4698,0.0,0.0,1.0,2263,0,0.0,0.5
