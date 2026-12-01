@@ -1,0 +1,4 @@
+variant,input_cols,after_near_constant,output_cols,NaN_after_val_transform
+onehot_scaled,46,31,167,0
+ordinal,46,31,31,0
+discretized,46,31,31,0

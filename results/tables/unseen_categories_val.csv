@@ -1,0 +1,23 @@
+column,levels_in_train,val_levels_unseen_in_train,val_rows_affected
+race,5,[],0
+gender,2,[],0
+payer_code,17,[],0
+medical_specialty,69,"['Dermatology', 'Proctology']",2
+admission_type_id,5,[],0
+discharge_disposition_id,19,[],0
+admission_source_id,12,"['11', '25']",3
+diag_1,9,[],0
+diag_2,9,[],0
+diag_3,9,[],0
+max_glu_serum,4,[],0
+A1Cresult,4,[],0
+change,2,[],0
+diabetesMed,2,[],0
+metformin,4,[],0
+repaglinide,4,[],0
+glimepiride,4,[],0
+glipizide,4,[],0
+glyburide,4,[],0
+pioglitazone,4,[],0
+rosiglitazone,4,[],0
+insulin,4,[],0
