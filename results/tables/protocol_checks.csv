@@ -1,0 +1,9 @@
+check,guards_against,result,detail
+no patient in two sets,dependent rows across splits (patient memorisation),PASS,"{'train-val': 0, 'train-test': 0, 'val-test': 0}"
+label and IDs not in feature matrix,target leakage / identifier memorisation,PASS,found: []
+no expired/hospice encounters in cohort,rows whose label is determined by a feature,PASS,0 rows
+positive share equal across splits (< 0.1 pp),biased split / unrepresentative held-out set,PASS,spread 0.0026 pp
+split reproducible from seed 42,irreproducible partition,PASS,test rows regenerated and compared
+preprocessor returned unfitted (fitted inside Pipeline),statistics learned from held-out rows,PASS,
+clean() is row-wise,stateless step secretly using other rows,PASS,
+split file fingerprint recorded,split silently changed between experiments,PASS,6d7a43342d2e0df7

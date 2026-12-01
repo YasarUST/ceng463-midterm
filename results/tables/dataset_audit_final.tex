@@ -1,0 +1,68 @@
+\begin{longtable}{l l r r r r p{6.5cm}}
+\caption{Dataset audit and handling of every column.} \label{tab:audit} \\
+\toprule
+column & type & miss.\% & hidden\% & levels & top\% & handling \\
+\midrule
+\endfirsthead
+\caption[]{Dataset audit and handling of every column.} \\
+\toprule
+column & type & miss.\% & hidden\% & levels & top\% & handling \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{Continued on next page} \\
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+encounter\_id & identifier & 0.00 & 0.00 & 101766 & 0.00 & dropped – identifier \\
+patient\_nbr & identifier & 0.00 & 0.00 & 71518 & 0.04 & dropped – identifier (kept separately as split group) \\
+race & nominal (other) & 2.23 & 0.00 & 5 & 74.78 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+gender & nominal (other) & 0.00 & 0.00 & 3 & 53.76 & 'Unknown/Invalid' $\rightarrow$ missing; categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+age & ordinal & 0.00 & 0.00 & 10 & 25.62 & bracket $\rightarrow$ index 0-9, then numeric \\
+weight & nominal (other) & 96.86 & 0.00 & 9 & 96.86 & dropped – ~97\% missing \\
+admission\_type\_id & nominal (integer-coded) & 0.00 & 10.22 & 8 & 53.05 & NULL codes $\rightarrow$ missing; categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+discharge\_disposition\_id & nominal (integer-coded) & 0.00 & 4.60 & 26 & 59.19 & NULL codes $\rightarrow$ missing; expired/hospice rows removed from cohort; categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+admission\_source\_id & nominal (integer-coded) & 0.00 & 6.94 & 17 & 56.50 & NULL codes $\rightarrow$ missing; categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+time\_in\_hospital & numeric (count) & 0.00 & 0.00 & 14 & 17.45 & numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB) \\
+payer\_code & nominal (other) & 39.56 & 0.00 & 17 & 39.56 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+medical\_specialty & nominal (other) & 49.08 & 0.00 & 72 & 49.08 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+num\_lab\_procedures & numeric (count) & 0.00 & 0.00 & 118 & 3.15 & numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB) \\
+num\_procedures & numeric (count) & 0.00 & 0.00 & 7 & 45.84 & numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB) \\
+num\_medications & numeric (count) & 0.00 & 0.00 & 75 & 5.98 & numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB) \\
+number\_outpatient & numeric (count) & 0.00 & 0.00 & 39 & 83.55 & numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB) \\
+number\_emergency & numeric (count) & 0.00 & 0.00 & 33 & 88.81 & numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB) \\
+number\_inpatient & numeric (count) & 0.00 & 0.00 & 21 & 66.46 & numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB) \\
+diag\_1 & nominal (ICD-9 code) & 0.02 & 0.00 & 716 & 6.74 & ICD-9 $\rightarrow$ 9 disease groups (fixed table); categorical \\
+diag\_2 & nominal (ICD-9 code) & 0.35 & 0.00 & 748 & 6.63 & ICD-9 $\rightarrow$ 9 disease groups (fixed table); categorical \\
+diag\_3 & nominal (ICD-9 code) & 1.40 & 0.00 & 789 & 11.35 & ICD-9 $\rightarrow$ 9 disease groups (fixed table); categorical \\
+number\_diagnoses & numeric (count) & 0.00 & 0.00 & 16 & 48.62 & numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB) \\
+max\_glu\_serum & nominal (other) & 0.00 & 0.00 & 4 & 94.75 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+A1Cresult & nominal (other) & 0.00 & 0.00 & 4 & 83.28 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+metformin & nominal (medication) & 0.00 & 0.00 & 4 & 80.36 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+repaglinide & nominal (medication) & 0.00 & 0.00 & 4 & 98.49 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+nateglinide & nominal (medication) & 0.00 & 0.00 & 4 & 99.31 & dropped – near-constant on train (>= 99\% one value) \\
+chlorpropamide & nominal (medication) & 0.00 & 0.00 & 4 & 99.92 & dropped – near-constant on train (>= 99\% one value) \\
+glimepiride & nominal (medication) & 0.00 & 0.00 & 4 & 94.90 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+acetohexamide & nominal (medication) & 0.00 & 0.00 & 2 & 100.00 & dropped – near-constant on train (>= 99\% one value) \\
+glipizide & nominal (medication) & 0.00 & 0.00 & 4 & 87.53 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+glyburide & nominal (medication) & 0.00 & 0.00 & 4 & 89.53 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+tolbutamide & nominal (medication) & 0.00 & 0.00 & 2 & 99.98 & dropped – near-constant on train (>= 99\% one value) \\
+pioglitazone & nominal (medication) & 0.00 & 0.00 & 4 & 92.80 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+rosiglitazone & nominal (medication) & 0.00 & 0.00 & 4 & 93.75 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+acarbose & nominal (medication) & 0.00 & 0.00 & 4 & 99.70 & dropped – near-constant on train (>= 99\% one value) \\
+miglitol & nominal (medication) & 0.00 & 0.00 & 4 & 99.96 & dropped – near-constant on train (>= 99\% one value) \\
+troglitazone & nominal (medication) & 0.00 & 0.00 & 2 & 100.00 & dropped – near-constant on train (>= 99\% one value) \\
+tolazamide & nominal (medication) & 0.00 & 0.00 & 3 & 99.96 & dropped – near-constant on train (>= 99\% one value) \\
+examide & nominal (medication) & 0.00 & 0.00 & 1 & 100.00 & dropped – near-constant on train (>= 99\% one value) \\
+citoglipton & nominal (medication) & 0.00 & 0.00 & 1 & 100.00 & dropped – near-constant on train (>= 99\% one value) \\
+insulin & nominal (medication) & 0.00 & 0.00 & 4 & 46.56 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+glyburide-metformin & nominal (medication) & 0.00 & 0.00 & 4 & 99.31 & dropped – near-constant on train (>= 99\% one value) \\
+glipizide-metformin & nominal (medication) & 0.00 & 0.00 & 2 & 99.99 & dropped – near-constant on train (>= 99\% one value) \\
+glimepiride-pioglitazone & nominal (medication) & 0.00 & 0.00 & 2 & 100.00 & dropped – near-constant on train (>= 99\% one value) \\
+metformin-rosiglitazone & nominal (medication) & 0.00 & 0.00 & 2 & 100.00 & dropped – near-constant on train (>= 99\% one value) \\
+metformin-pioglitazone & nominal (medication) & 0.00 & 0.00 & 2 & 100.00 & dropped – near-constant on train (>= 99\% one value) \\
+change & nominal (other) & 0.00 & 0.00 & 2 & 53.80 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+diabetesMed & nominal (other) & 0.00 & 0.00 & 2 & 77.00 & categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows $\rightarrow$ infrequent \\
+readmitted & target (original) & 0.00 & 0.00 & 3 & 53.91 & dropped – original label \\
+\end{longtable}

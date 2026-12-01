@@ -1,0 +1,51 @@
+column,type,missing_%,hidden_missing_%,n_unique,top_value,top_share_%,note,handling
+encounter_id,identifier,0.0,0.0,101766,2278392,0.0,Identifier – no predictive meaning; must be dropped.,dropped – identifier
+patient_nbr,identifier,0.0,0.0,71518,88785891,0.04,"Identifier – drop as feature, but use as GROUP for patient-level splitting.",dropped – identifier (kept separately as split group)
+race,nominal (other),2.23,0.0,5,Caucasian,74.78,~2% missing; sensitive attribute – note fairness implications.,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+gender,nominal (other),0.0,0.0,3,Female,53.76,3 'Unknown/Invalid' values – disguised missing.,"'Unknown/Invalid' -> missing; categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+age,ordinal,0.0,0.0,10,[70-80),25.62,10-year brackets stored as text; ordinal.,"bracket -> index 0-9, then numeric"
+weight,nominal (other),96.86,0.0,9,,96.86,~97% missing – too sparse; candidate for removal.,dropped – ~97% missing
+admission_type_id,nominal (integer-coded),0.0,10.22,8,1,53.05,"Integer codes are categories, not numbers; includes hidden missing codes.","NULL codes -> missing; categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+discharge_disposition_id,nominal (integer-coded),0.0,4.6,26,1,59.19,Codes for death/hospice fix the target by definition; includes hidden missing codes.,"NULL codes -> missing; expired/hospice rows removed from cohort; categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+admission_source_id,nominal (integer-coded),0.0,6.94,17,7,56.5,Integer codes are categories; includes hidden missing codes.,"NULL codes -> missing; categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+time_in_hospital,numeric (count),0.0,0.0,14,3,17.45,,numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB)
+payer_code,nominal (other),39.56,0.0,17,,39.56,"~40% missing; administrative, weak clinical meaning.","categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+medical_specialty,nominal (other),49.08,0.0,72,,49.08,"~49% missing, many rare levels; keep 'missing' as own category, group rare levels.","categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+num_lab_procedures,numeric (count),0.0,0.0,118,1,3.15,,numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB)
+num_procedures,numeric (count),0.0,0.0,7,0,45.84,,numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB)
+num_medications,numeric (count),0.0,0.0,75,13,5.98,,numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB)
+number_outpatient,numeric (count),0.0,0.0,39,0,83.55,Heavily right-skewed count.,numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB)
+number_emergency,numeric (count),0.0,0.0,33,0,88.81,Heavily right-skewed count.,numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB)
+number_inpatient,numeric (count),0.0,0.0,21,0,66.46,Prior inpatient visits; skewed; plausibly strong predictor.,numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB)
+diag_1,nominal (ICD-9 code),0.02,0.0,716,428,6.74,"ICD-9 code, very high cardinality; needs grouping.",ICD-9 -> 9 disease groups (fixed table); categorical
+diag_2,nominal (ICD-9 code),0.35,0.0,748,276,6.63,"ICD-9 code, very high cardinality; needs grouping.",ICD-9 -> 9 disease groups (fixed table); categorical
+diag_3,nominal (ICD-9 code),1.4,0.0,789,250,11.35,"ICD-9 code, very high cardinality; needs grouping.",ICD-9 -> 9 disease groups (fixed table); categorical
+number_diagnoses,numeric (count),0.0,0.0,16,9,48.62,,numeric: median impute; scale (LR/kNN) | none (trees) | 5 quantile bins (NB)
+max_glu_serum,nominal (other),0.0,0.0,4,,94.75,"'None' = test not done (informative), not missing.","categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+A1Cresult,nominal (other),0.0,0.0,4,,83.28,"'None' = test not done (informative), not missing.","categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+metformin,nominal (medication),0.0,0.0,4,No,80.36,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+repaglinide,nominal (medication),0.0,0.0,4,No,98.49,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+nateglinide,nominal (medication),0.0,0.0,4,No,99.31,Near-constant (99.31% one value).,dropped – near-constant on train (>= 99% one value)
+chlorpropamide,nominal (medication),0.0,0.0,4,No,99.92,Near-constant (99.92% one value).,dropped – near-constant on train (>= 99% one value)
+glimepiride,nominal (medication),0.0,0.0,4,No,94.9,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+acetohexamide,nominal (medication),0.0,0.0,2,No,100.0,Near-constant (100.00% one value).,dropped – near-constant on train (>= 99% one value)
+glipizide,nominal (medication),0.0,0.0,4,No,87.53,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+glyburide,nominal (medication),0.0,0.0,4,No,89.53,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+tolbutamide,nominal (medication),0.0,0.0,2,No,99.98,Near-constant (99.98% one value).,dropped – near-constant on train (>= 99% one value)
+pioglitazone,nominal (medication),0.0,0.0,4,No,92.8,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+rosiglitazone,nominal (medication),0.0,0.0,4,No,93.75,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+acarbose,nominal (medication),0.0,0.0,4,No,99.7,Near-constant (99.70% one value).,dropped – near-constant on train (>= 99% one value)
+miglitol,nominal (medication),0.0,0.0,4,No,99.96,Near-constant (99.96% one value).,dropped – near-constant on train (>= 99% one value)
+troglitazone,nominal (medication),0.0,0.0,2,No,100.0,Near-constant (100.00% one value).,dropped – near-constant on train (>= 99% one value)
+tolazamide,nominal (medication),0.0,0.0,3,No,99.96,Near-constant (99.96% one value).,dropped – near-constant on train (>= 99% one value)
+examide,nominal (medication),0.0,0.0,1,No,100.0,Near-constant (100.00% one value).,dropped – near-constant on train (>= 99% one value)
+citoglipton,nominal (medication),0.0,0.0,1,No,100.0,Near-constant (100.00% one value).,dropped – near-constant on train (>= 99% one value)
+insulin,nominal (medication),0.0,0.0,4,No,46.56,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+glyburide-metformin,nominal (medication),0.0,0.0,4,No,99.31,Near-constant (99.31% one value).,dropped – near-constant on train (>= 99% one value)
+glipizide-metformin,nominal (medication),0.0,0.0,2,No,99.99,Near-constant (99.99% one value).,dropped – near-constant on train (>= 99% one value)
+glimepiride-pioglitazone,nominal (medication),0.0,0.0,2,No,100.0,Near-constant (100.00% one value).,dropped – near-constant on train (>= 99% one value)
+metformin-rosiglitazone,nominal (medication),0.0,0.0,2,No,100.0,Near-constant (100.00% one value).,dropped – near-constant on train (>= 99% one value)
+metformin-pioglitazone,nominal (medication),0.0,0.0,2,No,100.0,Near-constant (100.00% one value).,dropped – near-constant on train (>= 99% one value)
+change,nominal (other),0.0,0.0,2,No,53.8,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+diabetesMed,nominal (other),0.0,0.0,2,Yes,77.0,,"categorical: 'missing' level; one-hot (LR/kNN) | ordinal (trees, NB); levels < 50 rows -> infrequent"
+readmitted,target (original),0.0,0.0,3,NO,53.91,Original 3-class target – must be removed from features (it IS the label).,dropped – original label
