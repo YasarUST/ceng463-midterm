@@ -1,0 +1,27 @@
+{
+ "representation": {
+  "log1p_columns": [
+   "AveRooms",
+   "AveBedrms",
+   "Population",
+   "AveOccup"
+  ]
+ },
+ "Ridge": {
+  "alpha": 0.454090961097247
+ },
+ "Lasso": {
+  "alpha": 1e-06
+ },
+ "DecisionTree": {
+  "max_depth": null,
+  "min_samples_leaf": 20
+ },
+ "RandomForest": {
+  "n_estimators": 300,
+  "max_features": 0.33,
+  "min_samples_leaf": 1
+ },
+ "selection_metric": "5-fold KFold CV RMSE on training split",
+ "seed": 42
+}

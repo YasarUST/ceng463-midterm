@@ -1,0 +1,17 @@
+model,slice,n,mean_resid_usd,MAE_usd,RMSE_usd
+Ridge,all,4128,-313.0,48772.0,67335.0
+Ridge,target at cap (>= 5.0),204,94549.0,131506.0,152013.0
+Ridge,target < 1.0,716,-30275.0,43262.0,54963.0
+Ridge,MedInc top decile (train cut),396,16337.0,62824.0,81362.0
+Ridge,MedInc bottom decile (train cut),417,7653.0,42176.0,67543.0
+Ridge,AveOccup outside 3xIQR fence,20,80715.0,120509.0,174639.0
+Ridge,AveRooms outside 3xIQR fence,34,-48364.0,89010.0,109104.0
+Ridge,HouseAge = 52 (top-coded),255,17823.0,73040.0,93125.0
+RandomForest,all,4128,-1362.0,33859.0,49703.0
+RandomForest,target at cap (>= 5.0),204,75077.0,75077.0,100387.0
+RandomForest,target < 1.0,716,-26674.0,27370.0,36999.0
+RandomForest,MedInc top decile (train cut),396,5673.0,46453.0,61971.0
+RandomForest,MedInc bottom decile (train cut),417,-4362.0,27167.0,45530.0
+RandomForest,AveOccup outside 3xIQR fence,20,15726.0,68844.0,98035.0
+RandomForest,AveRooms outside 3xIQR fence,34,-11769.0,56157.0,75854.0
+RandomForest,HouseAge = 52 (top-coded),255,3683.0,46116.0,63233.0

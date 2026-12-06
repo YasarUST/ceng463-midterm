@@ -1,0 +1,22 @@
+curve,param,value,train_rmse,cv_rmse,cv_rmse_sd
+OLS polynomial,degree,1,67386.0,67446.0,1327.0
+OLS polynomial,degree,2,60429.0,62328.0,2540.0
+OLS polynomial,degree,3,56209.0,75816.0,22545.0
+OLS polynomial,degree,4,50970.0,458301.0,306476.0
+Ridge(10) polynomial,degree,1,67388.0,67448.0,1328.0
+Ridge(10) polynomial,degree,2,60454.0,62331.0,2605.0
+Ridge(10) polynomial,degree,3,56447.0,67787.0,12181.0
+Ridge(10) polynomial,degree,4,52412.0,76501.0,9061.0
+Decision tree,max_depth,1,95262.0,95869.0,1438.0
+Decision tree,max_depth,2,84946.0,85413.0,1784.0
+Decision tree,max_depth,3,77936.0,79006.0,1516.0
+Decision tree,max_depth,4,73125.0,74455.0,1323.0
+Decision tree,max_depth,5,68418.0,70702.0,1300.0
+Decision tree,max_depth,6,63733.0,67550.0,1387.0
+Decision tree,max_depth,7,58994.0,65523.0,1008.0
+Decision tree,max_depth,8,54089.0,64410.0,1278.0
+Decision tree,max_depth,10,43483.0,64172.0,1823.0
+Decision tree,max_depth,12,32586.0,67684.0,1504.0
+Decision tree,max_depth,15,18506.0,71197.0,1099.0
+Decision tree,max_depth,20,5246.0,72568.0,2156.0
+Decision tree,max_depth,25,873.0,72901.0,1810.0

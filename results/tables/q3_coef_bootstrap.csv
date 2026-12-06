@@ -1,0 +1,21 @@
+model,feature,coef_mean,coef_sd,share_exact_zero
+OLS,Latitude,-0.8806,0.0215,0.0
+OLS,Longitude,-0.8279,0.0223,0.0
+OLS,AveRooms,-0.1666,0.0165,0.0
+OLS,AveBedrms,0.1895,0.0147,0.0
+Ridge (CV alpha=0.454),Latitude,-0.8801,0.0215,0.0
+Ridge (CV alpha=0.454),Longitude,-0.8275,0.0223,0.0
+Ridge (CV alpha=0.454),AveRooms,-0.1666,0.0165,0.0
+Ridge (CV alpha=0.454),AveBedrms,0.1894,0.0147,0.0
+Ridge (alpha=100),Latitude,-0.7845,0.0183,0.0
+Ridge (alpha=100),Longitude,-0.7323,0.0193,0.0
+Ridge (alpha=100),AveRooms,-0.1669,0.0156,0.0
+Ridge (alpha=100),AveBedrms,0.1792,0.014,0.0
+Lasso (CV alpha=1e-06),Latitude,-0.8806,0.0215,0.0
+Lasso (CV alpha=1e-06),Longitude,-0.8279,0.0223,0.0
+Lasso (CV alpha=1e-06),AveRooms,-0.1666,0.0165,0.0
+Lasso (CV alpha=1e-06),AveBedrms,0.1895,0.0147,0.0
+Lasso (alpha=0.05),Latitude,-0.2193,0.0229,0.0
+Lasso (alpha=0.05),Longitude,-0.1535,0.0242,0.0
+Lasso (alpha=0.05),AveRooms,-0.03,0.0105,0.0
+Lasso (alpha=0.05),AveBedrms,0.0,0.0,1.0

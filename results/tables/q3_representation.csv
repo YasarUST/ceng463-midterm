@@ -1,0 +1,5 @@
+model,log1p_heavy_tailed,cv_rmse_mean,cv_rmse_sd
+OLS,False,71961.0,1326.0
+OLS,True,67446.0,1327.0
+Ridge alpha=1,False,71961.0,1327.0
+Ridge alpha=1,True,67446.0,1327.0

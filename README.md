@@ -7,6 +7,9 @@ This repository does not include the dataset. Download **Diabetes 130-US Hospita
 
 Place `diabetic_data.csv` (and `IDs_mapping.csv`) into `data/`.
 
+Question 3 (regression) uses **California Housing** (Pace & Barry, 1997), downloaded automatically by
+`sklearn.datasets.fetch_california_housing` on first use and cached in `~/scikit_learn_data`.
+
 Reference: Strack, B. et al. (2014). Impact of HbA1c Measurement on Hospital Readmission Rates:
 Analysis of 70,000 Clinical Database Patient Records. *BioMed Research International*, 781670.
 
@@ -21,6 +24,7 @@ Analysis of 70,000 Clinical Database Patient Records. *BioMed Research Internati
     jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 04_leakage_demo.ipynb
     jupyter nbconvert --to notebook --execute --inplace 05_protocol.ipynb
     jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 06_classifiers.ipynb
+    jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 07_regression.ipynb
 
 Record the hardware/software environment (writes `results/tables/environment.csv` and `.tex`):
 

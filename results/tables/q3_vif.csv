@@ -1,0 +1,9 @@
+,VIF_raw,VIF_log_features,corr_with_target
+AveBedrms,5.314,2.054,-0.056
+AveOccup,1.01,1.081,-0.029
+AveRooms,6.786,3.353,0.183
+HouseAge,1.244,1.225,0.102
+Latitude,9.472,9.796,-0.14
+Longitude,9.095,9.333,-0.05
+MedInc,2.65,2.602,0.693
+Population,1.142,1.186,-0.025

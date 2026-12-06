@@ -1,0 +1,6 @@
+model,alpha,cv_rmse_mean,n_nonzero_coef,features
+Lasso,0.0,67446.488,8,degree 1 (8)
+Ridge,0.4541,67446.4842,8,degree 1 (8)
+Lasso,0.0004,62306.229,43 / 44,degree 2 (44)
+Ridge,4.8497,62324.48,44 / 44,degree 2 (44)
+OLS (no penalty),0.0,62327.9785,44 / 44,degree 2 (44)

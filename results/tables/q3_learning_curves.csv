@@ -1,0 +1,17 @@
+model,n_train,train_rmse,cv_rmse,cv_rmse_sd
+Ridge (degree 1),495,53168.0,305374.0,162489.0
+Ridge (degree 1),1839,49858.0,77331.0,1522.0
+Ridge (degree 1),3184,65048.0,70358.0,1003.0
+Ridge (degree 1),4528,66405.0,69564.0,1018.0
+Ridge (degree 1),5873,66975.0,68858.0,1090.0
+Ridge (degree 1),7217,65491.0,68035.0,1245.0
+Ridge (degree 1),8562,68203.0,67477.0,1337.0
+Ridge (degree 1),9907,67387.0,67447.0,1327.0
+RandomForest (200 trees),495,17802.0,86067.0,3686.0
+RandomForest (200 trees),1839,13888.0,74899.0,1654.0
+RandomForest (200 trees),3184,16691.0,65746.0,994.0
+RandomForest (200 trees),4528,17006.0,61836.0,1433.0
+RandomForest (200 trees),5873,18200.0,58373.0,1421.0
+RandomForest (200 trees),7217,17851.0,56578.0,1477.0
+RandomForest (200 trees),8562,19341.0,52087.0,1268.0
+RandomForest (200 trees),9907,19225.0,51312.0,1149.0

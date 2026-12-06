@@ -1,0 +1,7 @@
+feature_a,feature_b,r
+Latitude,Longitude,-0.925
+AveRooms,AveBedrms,0.795
+MedInc,AveRooms,0.388
+HouseAge,Population,-0.294
+HouseAge,AveRooms,-0.187
+MedInc,HouseAge,-0.121

@@ -1,0 +1,10 @@
+,dtype,missing,n_unique,min,median,max,skew,rows_at_max
+MedInc,float64,0,12928,0.5,3.535,15.0,1.647,49
+HouseAge,float64,0,52,1.0,29.0,52.0,0.06,1273
+AveRooms,float64,0,19392,0.846,5.229,141.909,20.698,1
+AveBedrms,float64,0,14233,0.333,1.049,34.067,31.317,1
+Population,float64,0,3888,3.0,1166.0,35682.0,4.936,1
+AveOccup,float64,0,18841,0.692,2.818,1243.333,97.64,1
+Latitude,float64,0,862,32.54,34.26,41.95,0.466,2
+Longitude,float64,0,844,-124.35,-118.49,-114.31,-0.298,1
+MedHouseVal,float64,0,3842,0.15,1.797,5.0,0.978,965

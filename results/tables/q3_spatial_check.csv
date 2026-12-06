@@ -1,0 +1,5 @@
+model,scheme,cv_rmse_mean,cv_rmse_sd
+"Ridge (alpha=1, log features)",random KFold,67446.0,1327.0
+"Ridge (alpha=1, log features)",spatial GroupKFold,68908.0,9505.0
+"RandomForest (200 trees, min_samples_leaf=2)",random KFold,51273.0,1141.0
+"RandomForest (200 trees, min_samples_leaf=2)",spatial GroupKFold,62729.0,11994.0
