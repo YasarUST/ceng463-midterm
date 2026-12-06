@@ -22,6 +22,10 @@ Analysis of 70,000 Clinical Database Patient Records. *BioMed Research Internati
     jupyter nbconvert --to notebook --execute --inplace 05_protocol.ipynb
     jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 06_classifiers.ipynb
 
+Record the hardware/software environment (writes `results/tables/environment.csv` and `.tex`):
+
+    python src/environment.py
+
 Run the notebooks in order. `02_splits.ipynb` (~6 min) writes the fixed train/val/test split to
 `results/splits/split_assignment.csv`; all later notebooks read the split from that file.
 
