@@ -47,8 +47,9 @@ def make_split(df, val_size=0.2, test_size=0.2, n_bins=10, seed=SEED):
 
 def save_split(split, path=SPLIT_FILE):
     path.parent.mkdir(parents=True, exist_ok=True)
-    split.to_frame().to_csv(path)
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    split.to_frame().to_csv(path, lineterminator="\n")
+    # hash with LF line endings so Windows, Linux/Colab and git checkouts give the same value
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def load_split(df, path=SPLIT_FILE):
