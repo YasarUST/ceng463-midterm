@@ -1,0 +1,9 @@
+leaf,rule,n_train,pos_share_train,n_val,pos_share_val
+14,number_inpatient > 7.50,283,0.5265,78,0.4615
+13,4.50 < number_inpatient <= 7.50,901,0.3507,303,0.3102
+11,2.50 < number_inpatient <= 4.50,2863,0.227,1012,0.2213
+6,"number_inpatient <= 1.50 AND discharge_disposition_id in {2, 22}",2165,0.2102,678,0.1888
+10,1.50 < number_inpatient <= 2.50,4351,0.1719,1486,0.1945
+4,0.50 < number_inpatient <= 1.50 AND discharge_disposition_id in {1},6420,0.1182,2134,0.1148
+7,"number_inpatient <= 1.50 AND discharge_disposition_id in {23, 28, 3, 4, 5, 6, 7, 8, missing, rare levels}",17315,0.1182,5750,0.1197
+3,number_inpatient <= 0.50 AND discharge_disposition_id in {1},25308,0.0657,8426,0.0663

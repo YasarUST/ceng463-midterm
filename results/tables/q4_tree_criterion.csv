@@ -1,0 +1,4 @@
+param_criterion,depth,param_min_samples_leaf,param_ccp_alpha,oof_macro_f1,threshold,cv_macro_f1_sd,cv_roc_auc_mean,train_macro_f1_mean,train_roc_auc_mean
+entropy,8,400,0.0001,0.5806,0.2,0.0039,0.6581,0.583,0.676
+gini,6,100,0.0001,0.5801,0.18,0.0062,0.6574,0.5805,0.6599
+entropy − gini over the 84 paired configs,,,,"mean +0.0003 (min -0.0238, max +0.0061)",,,"mean +0.0062 (min -0.0694, max +0.0241)",,
