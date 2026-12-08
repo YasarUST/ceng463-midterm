@@ -1,0 +1,106 @@
+{
+ "candidates": {
+  "LogReg": {
+   "params": {
+    "C": 0.1,
+    "class_weight": null
+   },
+   "threshold": 0.18,
+   "source": "Q2",
+   "fitted_on": "training split only"
+  },
+  "NaiveBayes": {
+   "params": {
+    "representation": "categorical_10bins",
+    "alpha": 1.0
+   },
+   "threshold": 0.23,
+   "source": "Q2",
+   "fitted_on": "training split only"
+  },
+  "kNN": {
+   "params": {
+    "n_neighbors": 801,
+    "weights": "distance"
+   },
+   "threshold": 0.15,
+   "source": "Q2",
+   "fitted_on": "training split only"
+  },
+  "DecisionTree": {
+   "params": {
+    "criterion": "entropy",
+    "max_depth": 8,
+    "min_samples_leaf": 400,
+    "ccp_alpha": 0.0001
+   },
+   "threshold": 0.2,
+   "source": "Q4",
+   "fitted_on": "training split only"
+  },
+  "RandomForest": {
+   "params": {
+    "max_depth": 6,
+    "max_features": 1.0,
+    "n_estimators": 300
+   },
+   "threshold": 0.18,
+   "source": "Q4",
+   "fitted_on": "training split only"
+  },
+  "AdaBoost": {
+   "params": {
+    "learning_rate": 1.0,
+    "n_estimators": 500
+   },
+   "threshold": 0.39,
+   "source": "Q4",
+   "fitted_on": "training split only"
+  },
+  "GradientBoosting": {
+   "params": {
+    "learning_rate": 0.3,
+    "max_depth": 3,
+    "n_estimators": 100
+   },
+   "threshold": 0.19,
+   "source": "Q4",
+   "fitted_on": "training split only"
+  }
+ },
+ "reference": {
+  "Dummy": {
+   "strategy": "most_frequent",
+   "threshold": 0.5
+  }
+ },
+ "selection_rule": "highest weighted multi-criteria score (criteria min-max scaled over the candidates); ties -> higher CV Macro-F1",
+ "weights": {
+  "performance": 0.4,
+  "robustness": 0.2,
+  "interpretability": 0.2,
+  "cost": 0.1,
+  "complexity": 0.1
+ },
+ "interpretability_rubric": {
+  "LogReg": 3,
+  "NaiveBayes": 2,
+  "kNN": 1,
+  "DecisionTree": 2,
+  "RandomForest": 1,
+  "AdaBoost": 1,
+  "GradientBoosting": 1
+ },
+ "complexity_rubric": {
+  "LogReg": 2,
+  "NaiveBayes": 3,
+  "kNN": 2,
+  "DecisionTree": 4,
+  "RandomForest": 3,
+  "AdaBoost": 2,
+  "GradientBoosting": 3
+ },
+ "selected_model": "LogReg",
+ "split_sha256": "17cd8c338e9126a745a0c4a156642d18d104efd933c8741e03c77101c5d2cfb5",
+ "seed": 42
+}

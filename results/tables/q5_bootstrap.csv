@@ -1,0 +1,13 @@
+predictions,n_encounters,n_patients,comparison,metric,point_diff,boot_mean,boot_sd,ci_low,ci_high,share_diff_gt_0,n_boot
+OOF (train),59606,42009,GradientBoosting − LogReg,macro_f1,0.00191,0.00195,0.00185,-0.00191,0.00544,0.8555,2000
+OOF (train),59606,42009,GradientBoosting,macro_f1,0.58454,0.58468,0.00339,0.57794,0.59142,,2000
+OOF (train),59606,42009,LogReg,macro_f1,0.58263,0.58273,0.00335,0.57641,0.58926,,2000
+OOF (train),59606,42009,GradientBoosting − LogReg,roc_auc,0.00383,0.0038,0.00183,0.00034,0.00731,0.986,2000
+OOF (train),59606,42009,GradientBoosting,roc_auc,0.66987,0.66999,0.00395,0.66192,0.67748,,2000
+OOF (train),59606,42009,LogReg,roc_auc,0.66604,0.66619,0.00397,0.65819,0.67398,,2000
+validation,19867,13943,GradientBoosting − LogReg,macro_f1,0.001,0.00102,0.00335,-0.00537,0.00763,0.6155,2000
+validation,19867,13943,GradientBoosting,macro_f1,0.57606,0.57589,0.00535,0.56553,0.5861,,2000
+validation,19867,13943,LogReg,macro_f1,0.57505,0.57487,0.00542,0.56418,0.58515,,2000
+validation,19867,13943,GradientBoosting − LogReg,roc_auc,0.00484,0.00486,0.00291,-0.00096,0.0106,0.955,2000
+validation,19867,13943,GradientBoosting,roc_auc,0.66023,0.66003,0.0067,0.64688,0.67298,,2000
+validation,19867,13943,LogReg,roc_auc,0.65539,0.65517,0.0067,0.64205,0.66811,,2000

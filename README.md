@@ -25,6 +25,8 @@ Analysis of 70,000 Clinical Database Patient Records. *BioMed Research Internati
     jupyter nbconvert --to notebook --execute --inplace 05_protocol.ipynb
     jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 06_classifiers.ipynb
     jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 07_regression.ipynb
+    jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 08_trees_ensembles.ipynb
+    jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 09_model_selection.ipynb
 
 Record the hardware/software environment (writes `results/tables/environment.csv` and `.tex`):
 
@@ -33,4 +35,8 @@ Record the hardware/software environment (writes `results/tables/environment.csv
 Run the notebooks in order. `02_splits.ipynb` (~6 min) writes the fixed train/val/test split to
 `results/splits/split_assignment.csv`; all later notebooks read the split from that file.
 
-Outputs are written to `results/tables`, `results/figures` and `results/splits`.
+`09_model_selection.ipynb` freezes the selection (`results/configs/q5_frozen.json`, SHA-256 in
+`results/tables/q5_frozen_sha256.txt`) before it reads the test set; the test set is used only there, once.
+
+Outputs are written to `results/tables`, `results/figures`, `results/splits`, `results/configs` and
+`results/predictions`.

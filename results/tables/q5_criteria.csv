@@ -1,0 +1,8 @@
+,performance_raw,robustness_raw,interpretability_raw,cost_raw,complexity_raw,performance_scaled,robustness_scaled,interpretability_scaled,cost_scaled,complexity_scaled,weighted_score
+LogReg,0.5826,0.934,3,0.442,2,0.9212,0.9298,1.0,0.8705,1.0,0.9415
+DecisionTree,0.5805,0.972,2,0.2998,4,0.8355,0.9894,0.5,1.0,0.0,0.7321
+GradientBoosting,0.5846,0.9311,1,0.7317,3,1.0,0.9252,0.0,0.6068,0.5,0.6957
+RandomForest,0.5836,0.9788,1,1.295,3,0.9596,1.0,0.0,0.094,0.5,0.6433
+AdaBoost,0.5722,0.9641,1,1.3982,2,0.4916,0.977,0.0,0.0,1.0,0.4921
+kNN,0.5683,0.9745,1,1.14,2,0.3343,0.9933,0.0,0.2351,1.0,0.4559
+NaiveBayes,0.5602,0.342,2,0.3136,3,0.0,0.0,0.5,0.9874,0.5,0.2487

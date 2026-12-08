@@ -1,0 +1,17 @@
+analysis,setting,w_performance,w_robustness,w_interpretability,w_cost,w_complexity,selected,runner_up,margin
+default,default,0.4,0.2,0.2,0.1,0.1,LogReg,DecisionTree,0.2094
+one-at-a-time,performance set to 0,0.0,0.3333,0.3333,0.1667,0.1667,LogReg,DecisionTree,0.2919
+one-at-a-time,performance doubled,0.5714,0.1429,0.1429,0.0714,0.0714,LogReg,GradientBoosting,0.153
+one-at-a-time,robustness set to 0,0.5,0.0,0.25,0.125,0.125,LogReg,DecisionTree,0.2767
+one-at-a-time,robustness doubled,0.3333,0.3333,0.1667,0.0833,0.0833,LogReg,DecisionTree,0.1646
+one-at-a-time,interpretability set to 0,0.5,0.25,0.0,0.125,0.125,LogReg,GradientBoosting,0.0572
+one-at-a-time,interpretability doubled,0.3333,0.1667,0.3333,0.0833,0.0833,LogReg,DecisionTree,0.2578
+one-at-a-time,cost set to 0,0.4444,0.2222,0.2222,0.0,0.1111,LogReg,GradientBoosting,0.2438
+one-at-a-time,cost doubled,0.3636,0.1818,0.1818,0.1818,0.0909,LogReg,DecisionTree,0.1786
+one-at-a-time,complexity set to 0,0.4444,0.2222,0.2222,0.1111,0.0,LogReg,DecisionTree,0.1216
+one-at-a-time,complexity doubled,0.3636,0.1818,0.1818,0.0909,0.1818,LogReg,GradientBoosting,0.2689
+scenario,equal weights,0.2,0.2,0.2,0.2,0.2,LogReg,DecisionTree,0.2793
+scenario,performance only,1.0,0.0,0.0,0.0,0.0,GradientBoosting,RandomForest,0.0404
+scenario,performance + robustness,0.5,0.5,0.0,0.0,0.0,RandomForest,GradientBoosting,0.0172
+scenario,clinical audit (interpretability first),0.3,0.15,0.4,0.05,0.1,LogReg,DecisionTree,0.3103
+scenario,deployment (cost first),0.3,0.2,0.05,0.35,0.1,LogReg,DecisionTree,0.0935
