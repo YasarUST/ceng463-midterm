@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Automated protocol checks (notebook 05), re-run before the final test evaluation.}
+\label{tab:checks}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{p{5.4cm}p{6.6cm}l}
+\toprule
+automated check & failure mode it guards against & result \\
+\midrule
+no patient in two sets & dependent rows across splits (patient memorisation) & PASS \\
+label and IDs not in feature matrix & target leakage / identifier memorisation & PASS \\
+no expired/hospice encounters in cohort & rows whose label is determined by a feature & PASS \\
+positive share equal across splits ($<$ 0.1 pp) & biased split / unrepresentative held-out set & PASS \\
+split reproducible from seed 42 & irreproducible partition & PASS \\
+preprocessor returned unfitted (fitted inside Pipeline) & statistics learned from held-out rows & PASS \\
+clean() is row-wise & stateless step secretly using other rows & PASS \\
+split file fingerprint recorded & split silently changed between experiments & PASS \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

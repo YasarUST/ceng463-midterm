@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Effect of each invalid procedure: INVALID $-$ VALID.}
+\label{tab:leakagedelta}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrr}
+\toprule
+experiment & $\Delta$ CV ROC-AUC & $\Delta$ val ROC-AUC & $\Delta$ CV PR-AUC & $\Delta$ val PR-AUC \\
+\midrule
+1 preprocessing on all rows & 0.0004 & -0.0003 & 0.0010 & -0.0006 \\
+2 selection on all rows (ICD) & 0.0054 & 0.0040 & 0.0062 & 0.0036 \\
+3 selection on all rows (noise) & 0.0350 & 0.0296 & 0.0151 & 0.0110 \\
+4 future-information feature & 0.0675 & 0.0726 & 0.0430 & 0.0466 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

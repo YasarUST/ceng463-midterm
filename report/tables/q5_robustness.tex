@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Validation Macro-F1 under missing inputs (share of all input cells deleted at random; mean over 5 masks, identical masks for every model). Retained = corrupted / clean Macro-F1, averaged over the three severities.}
+\label{tab:q5rob}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+model & F1 @ 0\% & F1 @ 10\% & F1 @ 25\% & F1 @ 50\% & max sd & mean retained & AUC @ 0\% & AUC @ 50\% \\
+\midrule
+LogReg & 0.5751 & 0.5674 & 0.5518 & 0.4922 & 0.0037 & 0.9340 & 0.6554 & 0.5840 \\
+NaiveBayes & 0.5596 & 0.3284 & 0.1430 & 0.1027 & 0.0029 & 0.3420 & 0.6417 & 0.5240 \\
+kNN & 0.5642 & 0.5607 & 0.5526 & 0.5361 & 0.0043 & 0.9745 & 0.6414 & 0.6033 \\
+DecisionTree & 0.5732 & 0.5678 & 0.5594 & 0.5441 & 0.0046 & 0.9720 & 0.6536 & 0.5876 \\
+RandomForest & 0.5736 & 0.5700 & 0.5639 & 0.5503 & 0.0037 & 0.9788 & 0.6598 & 0.5941 \\
+AdaBoost & 0.5717 & 0.5671 & 0.5541 & 0.5323 & 0.0037 & 0.9641 & 0.6559 & 0.5968 \\
+GradientBoosting & 0.5761 & 0.5570 & 0.5352 & 0.5169 & 0.0043 & 0.9311 & 0.6602 & 0.5537 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

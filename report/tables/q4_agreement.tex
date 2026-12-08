@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Agreement of built-in (MDI, training data) and permutation importance (validation, ROC-AUC drop, 10 repeats).}
+\label{tab:q4agree}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrr}
+\toprule
+model & Spearman (MDI vs. perm.) & top-10 overlap & features with perm. $\leq$ 0 \\
+\midrule
+DecisionTree & 0.887 & 8 & 19 \\
+RandomForest & 0.806 & 8 & 8 \\
+AdaBoost & 0.535 & 8 & 16 \\
+GradientBoosting & 0.769 & 10 & 5 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

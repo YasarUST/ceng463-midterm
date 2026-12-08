@@ -1,0 +1,996 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{rotating}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{3em}   % avoid lines running into the margin
+% allow line breaks after underscores in long identifiers (e.g. discharge_disposition_id)
+\AtBeginDocument{\DeclareRobustCommand{\_}{\textunderscore\allowbreak}}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{totalnumber}{6}
+\setcounter{topnumber}{4}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Q}[1]{\textcolor{gray}{\small[#1]}}
+
+\title{CENG 463 -- Machine Learning\\Take-Home Midterm Report}
+\author{\textbf{YAŞAR ÜSTÜNKAYA} \quad Student ID: \textbf{300201069}\\[2pt]
+\small Repository: \url{https://github.com/YasarUST/ceng463-midterm}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We study the full machine-learning workflow on two real data sets. The classification study (Questions 1, 2, 4, 5)
+predicts whether a diabetic patient is readmitted to hospital within 30 days of discharge (Diabetes 130-US Hospitals,
+99{,}343 encounters after cohort definition, 11.4\,\% positives). The regression study (Question 3) predicts median house values of
+California census block groups. One fixed, patient-grouped and stratified partition, one set of five cross-validation
+folds and one threshold rule are shared by every classifier; all learned preprocessing is fitted inside the training
+(fold) data, and each test set is used exactly once, after every choice was frozen. Seven classifiers -- Logistic
+Regression, Naive Bayes, $k$-NN, a decision tree, a random forest, AdaBoost and Gradient Boosting -- reach very similar
+discrimination (cross-validated ROC-AUC 0.645--0.670, Macro-F1 0.560--0.585), far above the majority baseline
+(Macro-F1 0.470) but far from perfect; the ranking among the best models is within resampling noise. A multi-criteria
+selection that also weighs robustness, interpretability, cost and complexity, followed by a sensitivity analysis and a
+single test evaluation, is used to choose the final model.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================================================
+\section{Introduction, research questions and data sets}
+%=====================================================================================================
+Unplanned readmission shortly after discharge is costly for hospitals and often signals incomplete care. If the risk
+of a 30-day readmission could be estimated at discharge, follow-up resources could be targeted at the patients who need
+them most. The task is hard: the information available at discharge is administrative and clinical record data,
+while many causes of readmission (adherence to medication, support at home, follow-up visits) happen after discharge
+and are not recorded.
+
+\paragraph{Research questions.}
+\begin{enumerate}[label=RQ\arabic*]
+  \item How must data partitioning and preprocessing be designed so that the reported scores are trustworthy, and how
+        large are the errors caused by typical violations? (Q1)
+  \item How do fundamentally different classifiers (linear, probabilistic, instance-based) compare on this task, and how
+        do representation, class imbalance and the decision threshold shape their errors? (Q2)
+  \item How do model complexity and regularisation control under- and over-fitting for a continuous response? (Q3)
+  \item What do single trees, bagging and boosting add, and at what cost in interpretability? (Q4)
+  \item Which model should be deployed when performance, robustness, uncertainty, interpretability and cost are all
+        taken into account? (Q5)
+\end{enumerate}
+
+\paragraph{Classification data.} Diabetes 130-US Hospitals for Years 1999--2008 \cite{strack2014,uci_diabetes}:
+101{,}766 inpatient encounters of 71{,}518 patients with diabetes, 50 columns (demographics, admission and discharge
+codes, length of stay, counts of procedures, medications and prior visits, three ICD-9 diagnoses, laboratory results and
+23 diabetes medications). The original label \code{readmitted} $\in\{\code{<30}, \code{>30}, \code{NO}\}$ is binarised
+into \textbf{1 = readmitted within 30 days} (the 30-day criterion used by US payers and by \cite{strack2014}) and
+0 = otherwise. 11.2\,\% of all encounters (11.4\,\% of the study cohort) are positive.
+
+\paragraph{Regression data.} California Housing \cite{pace1997} (Question 3 only): 20{,}640 census block groups,
+eight numeric features (median income, house age, average rooms / bedrooms / occupants, population, latitude, longitude);
+target = median house value in units of \$100{,}000, top-coded at 5.0.
+
+%=====================================================================================================
+\section{Data audit, preprocessing and leakage controls (Question 1)}
+%=====================================================================================================
+\subsection{Audit of the classification data \Q{Q1a}}
+Table~\ref{tab:audit} lists every column with its type, missingness, cardinality and handling; Figure~\ref{fig:audit}
+shows the class distribution and missingness. The main findings are:
+\begin{itemize}
+  \item \textbf{Class imbalance:} 88.8\,\% negatives vs.\ 11.2\,\% positives; a classifier that always predicts
+        ``no readmission'' is 88.6\,\% accurate on the study cohort while being useless.
+  \item \textbf{Explicit missing values} (written as \code{?}): \code{weight} 96.9\,\% (dropped), \code{medical\_specialty}
+        49.1\,\%, \code{payer\_code} 39.6\,\%, \code{race} 2.2\,\%, diagnoses $\leq$1.4\,\%.
+  \item \textbf{Hidden missing values:} the three integer-coded administrative columns contain codes that mean
+        ``NULL / not mapped'' (\code{admission\_type\_id} 10.2\,\%, \code{admission\_source\_id} 6.9\,\%,
+        \code{discharge\_disposition\_id} 4.6\,\%), and \code{gender} has three \code{Unknown/Invalid} rows; a naive
+        \code{isna()} misses all of them. Conversely, \code{None} in \code{max\_glu\_serum}/\code{A1Cresult} means
+        ``test not performed'' and is kept as a real category.
+  \item \textbf{Duplicates and dependence:} there are no duplicated rows or encounter IDs, but 47{,}021 encounters belong
+        to the 16{,}773 patients with more than one visit (up to 40 visits). These rows are not independent.
+  \item \textbf{Anomalous / degenerate values:} 2{,}423 encounters end in death or hospice
+        (\code{discharge\_disposition\_id} $\in\{11,13,14,19,20,21\}$); their label is fixed by definition (a deceased
+        patient cannot be readmitted), so they were removed from the cohort before splitting, leaving 99{,}343
+        encounters. 15 columns are near-constant ($\geq$99\,\% one value); the count variables are strongly right-skewed
+        (e.g.\ \code{number\_emergency}: skewness 22.9, 11.2\,\% IQR outliers) but their extreme values are plausible counts,
+        not errors, so they are kept.
+  \item \textbf{Problematic predictors:} identifiers (\code{encounter\_id}, \code{patient\_nbr}) carry no meaning
+        but allow memorisation; integer codes are categories, not quantities; the three diagnoses have 716--789 ICD-9 codes
+        each (grouped into nine disease groups following \cite{strack2014}); \code{race} is a sensitive attribute.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.43\linewidth]{class_distribution.png}\hfill
+  \includegraphics[width=0.55\linewidth]{missing_values.png}
+  \caption{Class distribution (left) and explicit plus hidden missingness per column (right), full raw file.}
+  \label{fig:audit}
+\end{figure}
+
+\subsection{Partitions: stratified vs.\ ordinary random sampling \Q{Q1b}}
+The cohort is split once into 60\,/\,20\,/\,20\,\% train / validation / test with seed 42 (Table~\ref{tab:split}).
+The split is \textbf{grouped by patient} (all encounters of a patient fall in one set) and \textbf{stratified} on the
+label (\code{StratifiedGroupKFold}); it is written to disk with a SHA-256 fingerprint and read from there by every later
+experiment. With about 2{,}260 positives per held-out set, Macro-F1 and PR-AUC can be estimated with reasonable precision
+(Section~\ref{sec:bootstrap}).
+
+\input{tables/q1_split_sizes}
+
+To compare sampling schemes, each scheme drew 30 different 20\,\% held-out sets (Table~\ref{tab:sampling},
+Figure~\ref{fig:sampling}). Stratification reduces the deviation of the held-out positive share from the cohort share
+by two orders of magnitude (mean 0.17\,pp $\rightarrow$ 0.001\,pp), with or without patient grouping. On a cohort of this
+size, however, even ordinary random sampling deviates by only 0.17\,pp on average (maximum 0.55\,pp). The difference
+matters for \emph{small} samples (Table~\ref{tab:smalln}): with $n=250$, random sampling deviates by 3.2\,pp on average and
+by 8.8\,pp in the worst 5\,\% of splits, while stratification keeps the deviation below 0.8\,pp; with $n=100$ both schemes
+leave more than 60\,\% of held-out sets with at most two positives, i.e.\ no sampling scheme can rescue an evaluation set
+that is simply too small.
+
+\input{tables/q1_sampling}
+\input{tables/q1_small_n}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.49\linewidth]{sampling_deviation_boxplot.png}\hfill
+  \includegraphics[width=0.49\linewidth]{sampling_small_n.png}
+  \caption{Class-proportion deviation of the held-out part for the four schemes (left, 30 repetitions) and as a function
+  of the cohort size (right, 300 repetitions).}
+  \label{fig:sampling}
+\end{figure}
+
+\paragraph{When each approach fails.} Ordinary random sampling fails when the data set, a validation set or a single CV
+fold is small, or the positive class is rare: the class proportion of the held-out part then varies strongly, so
+metrics that depend on the prevalence (precision, PR-AUC, accuracy) vary from split to split for reasons unrelated to the
+model. Stratification fails in a different way: it controls only the label proportion and does nothing about
+\emph{dependence} between rows. A row-level stratified split puts 41.5\,\% of held-out encounters next to an encounter of
+the same patient in the training set (Table~\ref{tab:sampling}, last column), so a model could score well by recognising
+patients instead of generalising to new ones. Stratification also cannot protect against a shift in time or between
+hospitals, and it needs the label at split time (it cannot stratify on an outcome that is not yet observed). Our design
+therefore combines both properties: group-aware (no patient overlap, verified) and stratified.
+
+\subsection{Leakage-safe preprocessing \Q{Q1c}}
+Preprocessing is split into two kinds of steps (implemented once in \code{src/prep.py} and shared by all questions):
+\begin{enumerate}
+  \item \textbf{Stateless, row-wise rules} applied to all rows: dropping identifiers, the label and \code{weight};
+        hidden-missing codes $\rightarrow$ missing; integer codes $\rightarrow$ categories; age bracket $\rightarrow$ index 0--9;
+        ICD-9 code $\rightarrow$ one of nine disease groups (a fixed medical look-up table). Output row $i$ depends only on
+        input row $i$, so nothing can leak between rows; this was verified (cleaning a subset gives the same rows as cleaning
+        everything).
+  \item \textbf{Learned transformers}, always placed inside a scikit-learn \cite{sklearn} \code{Pipeline} together with the model, so that
+        they are refitted on every training fold in cross-validation and fitted on the training split for the final
+        models: near-constant filter ($\geq$99\,\% one value on the \emph{training} rows; 15 columns removed, 31 kept),
+        median imputation (+ missing-value indicators for the linear models), standardisation, one-hot or ordinal encoding
+        with a learned category vocabulary, and quantile binning.
+\end{enumerate}
+Missing categorical values become their own \code{missing} level. Categories with fewer than 50 training rows are merged
+into an ``infrequent'' level, and a category never seen in training is mapped to that level (one-hot), to code $-1$
+(trees) or to a reserved code (Naive Bayes); between our training and validation sets this concerns only five rows, but
+the rule guarantees that a new code at deployment cannot crash the pipeline. Table~\ref{tab:prepmodel} shows which
+transformations matter for which model family: distance- and gradient-based models (k-NN, Logistic Regression) need
+scaling and one-hot encoding because Euclidean distances and the penalty depend on the scale and on a numeric coding of
+categories; Categorical Naive Bayes needs discrete inputs; trees need neither scaling (split thresholds are invariant to
+monotone transformations) nor one-hot encoding. No text features are used.
+
+\input{tables/q1_preprocessing}
+
+\subsection{Controlled leakage demonstration \Q{Q1d}}
+Four deliberately \textbf{INVALID} procedures were each compared with their valid counterpart, with everything else held
+fixed (same Logistic Regression, same five folds, same validation set, test set unused; cf.\ the leakage taxonomy of
+\cite{kaufman2012}); see Table~\ref{tab:leakage},
+Table~\ref{tab:leakagedelta} and Figure~\ref{fig:leakage}. The invalid procedures exist only in notebook 04 and none of
+their outputs is used anywhere else.
+
+\input{tables/q1_leakage}
+\input{tables/q1_leakage_delta}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{leakage_demo.png}
+  \caption{Cross-validated and validation ROC-AUC of the valid and the invalid version of each experiment.}
+  \label{fig:leakage}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Preprocessing fitted on all rows} (imputation, scaling, encoding learned on train + validation + test):
+        the effect is negligible here ($+0.0004$ CV ROC-AUC), because medians, means and category lists estimated on
+        60\,k vs.\ 99\,k rows are almost identical. The procedure is nevertheless invalid -- the size of its effect depends
+        on the data (small samples, rare categories, a held-out set with a different distribution) and cannot be known in
+        advance.
+  \item \textbf{Feature selection on all rows} (the 100 ICD-9 code indicators most associated with the label, chosen with
+        the labels of the evaluation rows): $+0.0054$ CV ROC-AUC, $+0.0040$ on validation.
+  \item \textbf{The same selection applied to pure random noise} (1{,}000 synthetic noise columns, $k=20$): with a valid
+        pipeline the model is, correctly, no better than chance (ROC-AUC 0.502); with the invalid selection it reaches
+        0.537 in CV and 0.528 on validation. This isolates the mechanism: selecting the columns that happen to correlate
+        with the evaluation labels manufactures ``signal'' out of noise.
+  \item \textbf{A feature computed from future information} -- the number of encounters of the same patient in the
+        whole file, which for a given encounter counts visits that happen \emph{after} discharge, including the
+        readmission to be predicted: $+0.0675$ CV and $+0.0726$ validation ROC-AUC, by far the largest ``improvement'' in
+        the whole study.
+\end{enumerate}
+None of these improvements is trustworthy: each one is produced by information about the evaluation labels (or the
+future) that would not exist when the model is used on a new patient at discharge. Experiment 4 is the most dangerous
+case, because the leak survives a perfectly correct pipeline: the feature is computed before any split, so no
+cross-validation or train/test discipline can detect it -- only the question ``is this value known at prediction time?''
+can.
+
+\subsection{Audit table, protocol diagram and failure modes \Q{Q1e}}
+The audit table is Table~\ref{tab:audit} (appendix); the experimental protocol is summarised in Figure~\ref{fig:protocol}.
+Eight automated checks (Table~\ref{tab:checks}) guard against failures that would not make the code crash; all pass, and
+the split fingerprint is re-verified immediately before the final test evaluation.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{protocol_diagram.pdf}
+  \caption{Experimental protocol: from the raw file to the single final test evaluation.}
+  \label{fig:protocol}
+\end{figure}
+
+\input{tables/q1_protocol_checks}
+
+\paragraph{Failure modes that invalidate results even when the code runs.}
+\begin{enumerate}
+  \item \textbf{Patient overlap between training and evaluation data.} With row-level splitting 41.5\,\% of held-out
+        encounters have a ``twin'' encounter of the same patient in training; the model can then partly recognise patients.
+        The scores look like generalisation to new patients but are not. Guard: group-aware splits and folds, checked to
+        have zero overlap.
+  \item \textbf{Features that are not available at prediction time} (experiment 4): the pipeline is correct, the code
+        runs, every automated check passes -- and the score is inflated by 0.07 ROC-AUC. Guard: a per-feature review of
+        \emph{when} each value becomes known; it cannot be automated.
+  \item \textbf{Learning from evaluation rows} through preprocessing, feature selection or threshold choice fitted outside
+        the training fold (experiments 1--3). Guard: every learned step inside the pipeline; thresholds chosen on training
+        OOF predictions only.
+  \item \textbf{Using the test set more than once} (selecting a model, a threshold or a feature set because it did well on
+        test) turns the test set into a second validation set and makes the final estimate optimistic. Guard: test rows
+        loaded only in the last notebook, after the frozen configuration was written and fingerprinted.
+  \item \textbf{Labels determined by a feature}: encounters ending in death or hospice have label 0 by definition; keeping
+        them would reward the model for learning the discharge code, not readmission risk.
+\end{enumerate}
+
+%=====================================================================================================
+\section{Methods and experimental design}
+%=====================================================================================================
+\subsection{Shared classification protocol (Questions 2, 4, 5)}
+\begin{itemize}
+  \item \textbf{Data use:} hyperparameters are tuned only on the \textbf{training split} (59{,}606 encounters) with the same
+        five \code{StratifiedGroupKFold} folds (patient-grouped, seed 42) for every model. The whole pipeline is refitted in
+        every fold, giving one out-of-fold (OOF) probability per training encounter.
+  \item \textbf{Decision threshold:} treated as part of the model. For every configuration the threshold
+        $t\in\{0.02,0.03,\ldots,0.98\}$ maximising Macro-F1 on the OOF probabilities is chosen (training data only) and then
+        applied unchanged to validation and test data. Without this, models without a class-weight option (Naive Bayes,
+        $k$-NN) would be judged on how rarely they cross 0.5 on an 11\,\% positive class rather than on how well they
+        rank patients.
+  \item \textbf{Selection metric:} OOF Macro-F1 at the tuned threshold. Macro-F1 weights both classes equally and
+        is therefore sensitive to the minority class; ROC-AUC and PR-AUC are reported as threshold-free measures.
+  \item \textbf{Validation set} (19{,}867 encounters): used once per finalised model for the comparison, the error analysis
+        and the robustness study; never for tuning.
+  \item \textbf{Test set} (19{,}870 encounters): used once, at the end of Question 5 (Section~\ref{sec:final}).
+\end{itemize}
+
+\subsection{Models and representations}
+Logistic Regression and $k$-NN use the one-hot/standardised representation; Categorical Naive Bayes uses quantile-binned
+numerics and ordinal codes (most inputs are categorical and the counts are skewed, so a Gaussian likelihood is
+inappropriate; a Bernoulli NB on the one-hot representation was compared as an alternative); the four tree models use the
+ordinal representation without scaling. The search spaces are listed in Section~\ref{sec:grids}. For the regression study
+(Question 3) the same principles apply with 5-fold \code{KFold} cross-validation on its own training split and CV RMSE as
+selection metric (Section~\ref{sec:q3}).
+
+\subsection{Implementation details for the ensembles}
+Two shortcuts make the tree grids affordable without changing any result (both verified numerically):
+(i) the ordinal preprocessing does not depend on the tree's hyperparameters, so it is fitted once per training fold and
+reused by all configurations; (ii) an ensemble with $N$ members contains the smaller ensembles -- for boosting via
+staged predictions, for a random forest by averaging its first $k$ trees -- so one fit per fold yields the whole
+number-of-estimators curve. Training-fold scores are stored next to the OOF scores to draw train-vs-validation curves.
+
+%=====================================================================================================
+\section{Validation scheme, tuning grids, random seeds and computing environment}\label{sec:grids}
+%=====================================================================================================
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Search spaces. Classification: selection by OOF Macro-F1 on the five training folds (ties $\rightarrow$ first
+configuration in grid order, i.e.\ the simpler one). Regression: selection by 5-fold CV RMSE.}
+\label{tab:grids}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lp{11.5cm}}
+\toprule
+model & grid \\
+\midrule
+Dummy & majority class (classification) / training mean (regression) \\
+Logistic Regression & $C\in\{0.001,0.01,0.1,1,10\}\times$ \code{class\_weight} $\in\{$None, balanced$\}$ \\
+Naive Bayes & representation $\in\{$CategoricalNB on 3/5/10 quantile bins, BernoulliNB on one-hot$\}\times\alpha\in\{0.01,0.1,1,10\}$ \\
+$k$-NN & $k\in\{5,15,51,101,201,401,801\}\times$ weights $\in\{$uniform, distance$\}$ \\
+Decision Tree & criterion $\in\{$gini, entropy$\}\times$ \code{max\_depth} $\in\{2,3,4,6,8,12,\text{None}\}\times$ \code{min\_samples\_leaf} $\in\{1,20,100,400\}\times$ \code{ccp\_alpha} $\in\{0,10^{-4},5\cdot10^{-4}\}$ (168) \\
+Random Forest & \code{max\_depth} $\in\{6,10,16,\text{None}\}\times$ \code{max\_features} $\in\{\sqrt{p},0.33,0.66,1.0\}\times$ \code{n\_estimators} $\in\{10,25,50,100,200,300\}$ (96) \\
+AdaBoost (stumps) & learning rate $\in\{0.1,0.5,1.0\}\times$ \code{n\_estimators} $\in\{10,25,50,100,200,300,500\}$ (21) \\
+Gradient Boosting & learning rate $\in\{0.05,0.1,0.3\}\times$ \code{max\_depth} $\in\{2,3\}\times$ \code{n\_estimators} $\in\{10,\ldots,500\}$ (42) \\
+\midrule
+Ridge / Lasso (Q3) & $\alpha$: 36 log-spaced values in $[10^{-6},10^{3}]$, degree-1 and degree-2 features \\
+Decision tree (Q3) & \code{max\_depth} $\in\{4,6,8,10,12,15,\text{None}\}\times$ \code{min\_samples\_leaf} $\in\{1,5,20,50\}$ \\
+Random forest (Q3, 300 trees) & \code{max\_features} $\in\{0.33,0.5,1.0\}\times$ \code{min\_samples\_leaf} $\in\{1,3,10\}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Seeds and reproducibility.} Every random element uses seed 42 (partitions, folds, models, permutation
+importance, bootstrap); robustness masks use fixed seeds derived from the severity and repetition. Partition files carry
+a line-ending-independent SHA-256 fingerprint. Re-runs in Google Colab (Linux, 2 cores) reproduced the Question 2 validation metrics and every Question 3 table
+(differences $\leq$0.0003 in two OOF scores and 0.002\,\% in one CV RMSE, attributable to BLAS / floating-point order;
+timings differ). The computing
+environment is listed in Table~\ref{tab:env}; total compute for all notebooks is roughly 1.5 hours on this laptop.
+
+\input{tables/environment}
+
+%=====================================================================================================
+\section{Results and interpretation}
+%=====================================================================================================
+\subsection{Fundamental classifiers \Q{Q2a--Q2c}}
+Table~\ref{tab:q2best} gives the configuration selected for each model, Figure~\ref{fig:q2tuning} the tuning curves.
+Logistic Regression is best (OOF Macro-F1 0.5826, ROC-AUC 0.666) with moderate regularisation ($C=0.1$); only the strongest penalty ($C=0.001$) costs a noticeable 0.010 Macro-F1, and weaker
+regularisation changes almost nothing. For Naive Bayes
+the representation matters more than the smoothing: 10 quantile bins beat 3 bins by 0.02 Macro-F1 and the BernoulliNB
+variant (by 0.005), while $\alpha$ hardly matters. The ROC-AUC of $k$-NN rises monotonically with the neighbourhood size up
+to the largest value tried ($k=801$; Macro-F1 with small fluctuations): with a weak signal, a prediction is only stable
+when it averages very many neighbours.
+
+\input{tables/q2_best}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q2_tuning.png}
+  \caption{Q2 tuning: CV Macro-F1 (mean $\pm$ sd over the five training folds, tuned threshold).}
+  \label{fig:q2tuning}
+\end{figure}
+
+On validation (Table~\ref{tab:q2val}, Table~\ref{tab:q2cm}, Figures~\ref{fig:q2cm} and \ref{fig:q2roc}) the ranking is the same.
+All three models recognise the negative class well (F1$_0$ 0.88--0.91) but the positive class poorly (F1$_1$ 0.22--0.24):
+Logistic Regression finds 24\,\% of the patients who are readmitted, with a precision of 25\,\%. Naive Bayes trades
+precision for recall (30\,\% recall, 20\,\% precision); $k$-NN is the most conservative.
+
+\input{tables/q2_validation}
+\input{tables/q2_confusion}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q2_confusion_val.png}
+  \caption{Validation confusion matrices of the Q2 candidates at their OOF-tuned thresholds.}
+  \label{fig:q2cm}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q2_roc_pr_val.png}
+  \caption{Validation ROC and precision--recall curves; dotted line in the PR plot = prevalence (0.114).}
+  \label{fig:q2roc}
+\end{figure}
+
+\paragraph{Which measure is most useful here?} Accuracy is the least useful: the Dummy has the highest accuracy of all
+models (0.886) while detecting no readmission at all. ROC-AUC is threshold-free and stable, but with 89\,\% negatives a
+large part of the ROC curve describes the easy negative class. PR-AUC and the class-1 precision/recall describe exactly
+the decision of interest -- which patients to flag -- and are compared against the prevalence (0.114) as the chance level
+\cite{saito2015}; the best model's PR-AUC (0.203 on validation) is about 1.8 times that baseline. For selecting a model
+\emph{and} a threshold we use Macro-F1, which is threshold-dependent, cannot be won by predicting only the majority class
+(Dummy 0.470), and weighs both classes equally. In a real deployment the threshold would be set from the relative cost of
+a missed readmission vs.\ an unnecessary follow-up call; Macro-F1 is a neutral stand-in for that unknown cost ratio.
+
+\subsection{Class imbalance \Q{Q2d}}
+Two controlled interventions were compared, each at the default threshold 0.5 and at its own tuned threshold
+(Table~\ref{tab:q2imb}). At threshold 0.5 the unweighted Logistic Regression is almost a majority-class predictor:
+it flags 0.4\,\% of patients, finds 1.2\,\% of readmissions, and still has 88.5\,\% accuracy -- a clear example of
+aggregate accuracy concealing a complete failure on the class of interest. Class weighting (\code{balanced}) at 0.5 raises
+recall to 53\,\% at the price of 5{,}463 false alarms (accuracy drops to 67\,\%). Once each variant receives its own tuned
+threshold, however, weighted and unweighted Logistic Regression are practically identical (Macro-F1 0.573 vs.\ 0.575,
+ROC-AUC 0.658 vs.\ 0.655). The same holds for training-only undersampling of $k$-NN (0.566 vs.\ 0.564), which additionally
+lowers ROC-AUC slightly because it discards about 87\,\% of the negative training rows. On this data the interventions therefore
+act mainly as a \emph{shift of the operating point}; they do not improve how well patients are ranked. Accuracy hides this:
+the variant with the best accuracy (Dummy, 0.886) is the worst at the task.
+
+\input{tables/q2_imbalance}
+
+\subsection{Numerical regression, regularisation and generalisation (Question 3)}\label{sec:q3}
+\paragraph{Audit and partitions \Q{Q3a}.} The table has no missing values (Table~\ref{tab:q3audit}). The target is right
+skewed and \textbf{censored}: 965 block groups (4.7\,\%) sit exactly at the cap of 5.0 (\$500{,}000), and
+\code{HouseAge} is top-coded at 52. Four ratio features are extremely heavy-tailed (e.g.\ \code{AveOccup} up to 1{,}243,
+skewness 97.6). Highly correlated pairs on the training split are \code{Latitude}/\code{Longitude} ($r=-0.925$, VIF
+$\approx$9.5) and \code{AveRooms}/\code{AveBedrms} ($r=0.795$, VIF 5--7); \code{MedInc} is the only strong single
+predictor ($r=0.69$). The data were split 60/20/20 (12{,}384 / 4{,}128 / 4{,}128 rows) stratified on target deciles, so
+every split has the same share of capped rows. Because neighbouring block groups are similar, a random split mostly tests
+\emph{interpolation inside known regions}: with spatially grouped folds (0.5$^\circ$ map cells) the random forest's CV
+RMSE rises from 51.3\,k to 62.7\,k\$ and its fold-to-fold sd from 1.1\,k to 12.0\,k\$ (Table~\ref{tab:q3spatial}). The random
+split is kept as the main protocol; the reported numbers should be read as within-region performance.
+
+\input{tables/q3_audit}
+\input{tables/q3_spatial}
+
+\paragraph{Models and preprocessing \Q{Q3b}.} Linear models use median imputation, \code{log1p} on the four heavy-tailed
+ratio features and standardisation inside the pipeline; trees use imputation only. The \code{log1p} representation was
+chosen by a controlled CV comparison (OLS CV RMSE 71{,}961 $\rightarrow$ 67{,}446\,\$). Results are in
+Table~\ref{tab:q3metrics}.
+
+\input{tables/q3_metrics}
+
+\paragraph{Under- and over-fitting \Q{Q3c}.} Figure~\ref{fig:q3complexity} and Table~\ref{tab:q3complexity} show three
+complexity axes. (i) \emph{Polynomial degree}: degree 2 lowers CV RMSE from 67.4\,k to 62.3\,k\$ -- the linear model was
+too simple (bias); at degree 3 and 4 the training error keeps falling (56.2\,k, 51.0\,k) while the unregularised CV error
+explodes to 75.8\,k and 458\,k\$ with huge fold-to-fold variation: the extra flexibility is spent on fitting noise and
+extreme feature values (variance). A fixed Ridge penalty ($\alpha=10$) keeps the degree-4 model at 76.5\,k\$, i.e.\ it
+removes most of the variance but cannot make degree 4 better than degree 2. (ii) \emph{Tree depth}: training RMSE falls
+monotonically to almost zero (873\,\$ at depth 25), while CV RMSE falls until depth 8--10 (64.2\,k) and then rises again
+(72.9\,k at depth 25) -- the classic U-shape: shallow trees underfit (high bias), deep trees memorise individual block
+groups (high variance). (iii) \emph{Training-set size} (learning curves): for Ridge, training and CV error converge at
+about 67\,k\$ -- more data does not help a model whose error is dominated by bias. For the random forest the gap between
+training (19\,k) and CV error (51\,k) is large but the CV error is still falling at the full training size -- a
+variance-dominated model that would profit from more data.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q3_complexity_curves.png}
+  \caption{Training vs.\ cross-validated RMSE along polynomial degree, tree depth and training-set size.}
+  \label{fig:q3complexity}
+\end{figure}
+\input{tables/q3_complexity}
+
+\paragraph{Ridge and Lasso \Q{Q3d}.} With eight degree-1 features and 12{,}384 rows, cross-validation chooses almost no
+penalty (Ridge $\alpha=0.45$, Lasso $\alpha=10^{-6}$; Table~\ref{tab:q3reg}, Figure~\ref{fig:q3reg}): the model has far
+fewer parameters than observations and is bias-limited, so shrinking it can only add bias. On degree-2 features (44
+inputs, many strongly correlated squares and interactions) the penalty matters more: Lasso removes one coefficient and
+Ridge selects $\alpha=4.8$, both slightly better than unpenalised OLS (62.3\,k\$ each). The regularisation paths show the
+qualitative difference: Ridge shrinks all coefficients smoothly towards zero and never sets one exactly to zero; Lasso
+removes features one at a time (sparsity).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q3_regularization_paths.png}
+  \caption{Ridge and Lasso coefficient paths and CV RMSE as a function of $\alpha$ (standardised degree-1 inputs).}
+  \label{fig:q3reg}
+\end{figure}
+\input{tables/q3_reg}
+
+\paragraph{Correlated predictors.} Table~\ref{tab:q3coef} follows the two correlated pairs over 200 bootstrap resamples.
+At the CV-chosen penalties the coefficients equal OLS and are stable (sd $\approx$0.02 on standardised inputs) -- with
+12\,k rows even VIF $\approx$9.5 does not make them erratic. A strong Ridge penalty ($\alpha=100$) shrinks
+\code{Latitude} and \code{Longitude} together by about 11\,\% and keeps both, i.e.\ it spreads the shared effect over the
+correlated pair. A strong Lasso penalty ($\alpha=0.05$) behaves differently: within the \code{AveRooms}/\code{AveBedrms}
+pair it keeps \code{AveRooms} ($-0.03$) and sets \code{AveBedrms} to exactly zero in 100\,\% of resamples, i.e.\ it picks
+one representative of a correlated group and drops the other. This is why Lasso coefficients of correlated predictors
+should not be read as ``the dropped feature is irrelevant'' -- its information is carried by its partner.
+
+\input{tables/q3_coefboot}
+
+\paragraph{Metrics and residuals \Q{Q3e}.} All errors are in US dollars (Table~\ref{tab:q3metrics}). The best linear model
+explains 66\,\% of the variance on validation (RMSE 67.3\,k\$, MAE 48.8\,k\$); the random forest explains 82\,\% (RMSE
+49.7\,k\$, MAE 33.9\,k\$). RMSE is about 1.4--1.5 times MAE for every model, which indicates a minority of large errors.
+The random forest's training RMSE (18.5\,k\$) is far below its validation RMSE: it fits the training data much more
+closely than it generalises, but it still generalises best. On the test set (evaluated once, after freezing) the numbers
+are within 1\,k\$ of validation for every model (Ridge 68.0\,k\$, $R^2=0.649$; random forest 50.6\,k\$, $R^2=0.806$).
+
+Figure~\ref{fig:q3res} and Tables~\ref{tab:q3slices}--\ref{tab:q3large} show where the errors come from. The dominant
+pattern is the \textbf{top-coded target}: for the 204 validation block groups at the cap the random forest underestimates
+by 75\,k\$ on average (Ridge 95\,k\$); seven of the ten largest residuals are districts at the cap and all ten have a true
+value above \$420{,}000. Their true
+value is ``\$500{,}000 or more'' and is not identifiable from the features, so a model trained with squared error is pulled
+towards the conditional mean; in the residual plots the capped districts form a straight diagonal line
+(residual $=5-\hat y$). These districts also
+have modest median incomes (0.7--3.7 = \$7--37\,k) and lie in coastal Southern California or the Bay Area (latitude
+32.9--37.8), i.e.\ they are expensive because of their location, which a model needs fine-grained spatial structure to
+capture. At the low end, values below 1.0 are over-predicted (Ridge $-30$\,k\$). The linear model also predicts impossible
+values -- below zero and up to 7 (\$700{,}000) -- and its errors on rows with extreme \code{AveOccup}/\code{AveRooms} are
+2--3 times the average, i.e.\ it extrapolates linearly where the relation is not linear; the random forest cannot leave
+the range of the training targets and absorbs most of this non-linearity. For both models the spread of the residuals
+grows with the predicted value (heteroscedasticity), most visibly for the random forest. The residual patterns suggest (i) treating the
+cap explicitly (censored-regression or reporting the capped share separately), (ii) modelling a log-transformed target to
+reduce heteroscedasticity, and (iii) richer spatial features (distance to the coast or to city centres).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q3_residuals.png}
+  \caption{Predicted vs.\ actual values and residuals vs.\ predictions on validation for the best linear model (Ridge)
+  and the random forest.}
+  \label{fig:q3res}
+\end{figure}
+\input{tables/q3_slices}
+\input{tables/q3_large}
+\FloatBarrier
+
+\subsection{Decision trees, bagging and boosting (Question 4)}
+\paragraph{Overview \Q{Q4a}.} Table~\ref{tab:q4best} lists the selected configuration of every tree model next to the
+Question~2 reference (Logistic Regression), Table~\ref{tab:q4val} the validation comparison. All five models are within
+0.005 Macro-F1 of each other on validation (0.572--0.576) and within 0.007 ROC-AUC (0.654--0.660); Gradient Boosting is
+nominally best on both OOF (0.5845) and validation (0.5761) Macro-F1, followed closely by the random forest and Logistic
+Regression.
+
+\input{tables/q4_best}
+
+\paragraph{Single tree \Q{Q4b}.} Gini and entropy, the two impurity criteria of CART \cite{breiman1984}, are practically equivalent (Table~\ref{tab:q4crit}): over the 84
+configurations that differ only in the criterion, the mean difference is $+0.0003$ Macro-F1 and $+0.006$ ROC-AUC in
+favour of entropy, and the best configurations differ by 0.0005. The complexity controls matter far more
+(Figure~\ref{fig:q4tree}): an unrestricted tree fits the training folds perfectly (ROC-AUC 1.0) but is close to chance
+out of fold (0.53); limiting the depth to 4--6, requiring at least 400 rows per leaf or cost-complexity pruning with
+$\alpha=5\cdot10^{-4}$ each brings the OOF ROC-AUC to 0.65--0.66 and closes the gap between training and OOF scores. These
+controls are partly interchangeable: with pruning ($\alpha=10^{-4}$) the selected tree is the same whether the depth limit
+is 8, 12 or none. The selected tree (entropy, depth 8, at least 400 rows per leaf, $\alpha=10^{-4}$) has 33 leaves.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_tree_complexity.png}
+  \caption{Decision tree: training-fold vs.\ out-of-fold ROC-AUC along depth (gini and entropy), minimum leaf size and
+  cost-complexity pruning.}
+  \label{fig:q4tree}
+\end{figure}
+\input{tables/q4_criterion}
+
+\paragraph{Decision paths.} A depth-3 tree (Figure~\ref{fig:q4small}, Table~\ref{tab:q4paths}) uses only two variables:
+the number of inpatient admissions in the year before the encounter and the discharge destination. Three paths:
+\begin{enumerate}
+  \item \emph{More than 7 prior inpatient admissions} (283 training patients): 52.7\,\% are readmitted within 30 days --
+        4.6 times the base rate -- and the only leaf in which readmission is the majority. On validation the share is
+        46.2\,\% (78 patients). Frequent recent admissions mark chronically unstable patients for whom another early
+        admission is likely.
+  \item \emph{At most one prior admission and discharged to code 2 or 22} (transfer to another short-term hospital /
+        to another rehabilitation facility; 2{,}165 patients): 21.0\,\% readmitted (validation 18.9\,\%). For patients
+        without a heavy admission history, being discharged to further institutional care is itself a risk signal.
+  \item \emph{No prior admission and discharged home (code 1)} -- the largest leaf (25{,}308 patients, 42.5\,\% of
+        training): only 6.6\,\% readmitted (validation 6.6\,\%). This is the low-risk majority; it also explains why the
+        models miss many readmissions (Section~\ref{sec:errors}): a readmission from this group carries no signal in the
+        record.
+\end{enumerate}
+Training and validation shares agree to within 4 percentage points on every leaf except the smallest one (6.5\,pp on 78
+validation patients), so the paths generalise. The tree splits the history variable at 0.5, 1.5, 2.5, 4.5 and 7.5 prior
+admissions, and the positive share rises at every step (6.6\,\% $\rightarrow$ 52.7\,\%).
+A caveat of the ordinal encoding: the discharge codes are ordered alphabetically (1, 2, 22, 23, 28, 3, \ldots), so the
+tree needs two splits to isolate the set $\{2, 22\}$; an encoding that ordered categories by their training positive rate
+would need fewer splits.
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\textheight]{q4_small_tree.png}
+  \caption{Depth-3 decision tree (entropy, $\geq$200 rows per leaf) on the training split. $n$ = share of training
+  encounters in the node; $p$ = share readmitted within 30 days; ``yes'' = the split condition holds. The class printed in
+  each leaf uses a 0.5 threshold, not the tuned one. Categorical split values are ordinal codes;
+  Table~\ref{tab:q4paths} translates them into category sets.}
+  \label{fig:q4small}
+\end{sidewaysfigure}
+\input{tables/q4_paths}
+
+\paragraph{Random forest \Q{Q4c}.} Figure~\ref{fig:q4rf} shows that depth is the decisive control. Deep forests
+(depth 16 or unlimited) fit the training folds almost perfectly (ROC-AUC 0.99--1.0) and generalise worse (0.63--0.66) than
+shallow forests of depth 6--10 (0.660--0.670), whose training score is only 0.02--0.13 above OOF. With a low signal-to-noise
+ratio, even an average of 300 deep trees cannot remove all the variance of trees that memorise individual patients.
+Adding trees helps almost monotonically but with quickly diminishing returns: for the selected setting the OOF ROC-AUC
+gains about 0.003 from 10 to 50 trees and less than 0.001 from 100 to 300 (0.006 and 0.000 for $\sqrt{p}$); the averaging never overfits in the number of trees. \code{max\_features}
+controls the decorrelation (Table~\ref{tab:q4div}): with $\sqrt{p}$ (about 5 of 31 features per split) the mean pairwise
+correlation of the trees' predictions is 0.41 and averaging raises ROC-AUC by 0.051 over a single tree; with all features
+(plain bagging) the correlation is 0.68 and the gain only 0.018. Bagging \cite{breiman1996} lowers variance by averaging trees fitted to
+different bootstrap samples; the variance of an average of $B$ trees with pairwise correlation $\rho$ is
+$\rho\sigma^2+(1-\rho)\sigma^2/B$, so for large $B$ only the correlated part $\rho\sigma^2$ remains and randomised feature
+selection is what lowers it \cite{breiman2001,hastie2009}. Here, however, the decorrelation is paid for with weaker
+individual trees (single-tree ROC-AUC 0.605 vs.\ 0.642): one feature (\code{number\_inpatient}) carries most of the signal,
+and a tree that often may not split on it is a poor tree. The two effects nearly cancel, and the selected forest uses
+all features (best OOF Macro-F1 0.5836, vs.\ 0.5794 for $\sqrt{p}$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_rf_behaviour.png}
+  \caption{Random forest: training (dotted) vs.\ OOF (solid) ROC-AUC by depth and \code{max\_features}; OOF ROC-AUC and
+  Macro-F1 against the number of trees.}
+  \label{fig:q4rf}
+\end{figure}
+\input{tables/q4_diversity}
+
+\paragraph{Boosting \Q{Q4d}.} Figure~\ref{fig:q4ens} shows performance against the number of estimators. AdaBoost \cite{freund1997} with
+stumps improves steadily with more rounds and a larger learning rate, and its training and OOF curves stay close
+(e.g.\ 0.668 vs.\ 0.660 at 500 rounds, learning rate 1.0): a sum of stumps is an additive model without interactions, so
+it is hard to overfit and limited in what it can represent. Gradient Boosting with depth-3 trees behaves differently
+\cite{friedman2001}: training ROC-AUC climbs steeply (to 0.80 at 500 trees with learning rate 0.3) while OOF ROC-AUC peaks (0.670 at 100 trees
+for learning rate 0.3, 0.671 at 300 for 0.1) and then declines -- every further tree fits residual noise of the training
+patients. The learning rate and the number of trees trade off: a smaller rate needs more trees to reach the same point.
+This is the essential difference to bagging: boosting fits its members \emph{sequentially}, each one to the errors of the
+current ensemble, so adding members reduces bias but eventually increases variance, and the number of members is a
+complexity parameter that must be tuned. A random forest averages \emph{independently} grown trees, so adding members
+only reduces variance and the curve flattens instead of turning down (right panel).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_ensemble_curves.png}
+  \caption{Performance against ensemble size: AdaBoost and Gradient Boosting (ROC-AUC, training dotted, OOF solid) and
+  OOF Macro-F1 of the best random forest, AdaBoost and Gradient Boosting configuration.}
+  \label{fig:q4ens}
+\end{figure}
+
+\paragraph{Comparison and feature importance \Q{Q4e}.} Table~\ref{tab:q4val} compares accuracy, Macro-F1 and costs on
+validation. Predictive differences are negligible, costs are not: the single tree trains in 1.1\,s and is fully readable;
+Gradient Boosting needs 7.6\,s and 783 leaves; the random forest needs 31\,s on one core (6\,s on 16 cores) and 18{,}037
+leaves; AdaBoost is the slowest to train (21\,s) and to predict (34\,ms per 1{,}000 rows, five to ten times the others).
+
+\input{tables/q4_validation}
+
+Built-in (impurity, MDI) and permutation importance agree on the essentials (Figure~\ref{fig:q4imp},
+Table~\ref{tab:q4imp}): in every model \code{number\_inpatient} is the most important input (40--56\,\% of MDI; shuffling
+it lowers validation ROC-AUC by 0.075--0.092) followed by \code{discharge\_disposition\_id}. Beyond these two the measures
+diverge (Table~\ref{tab:q4agree}): Spearman correlations of 0.54--0.89, and many features with a clearly positive MDI but a
+permutation importance $\leq$0 (up to 19 of 31). Typical examples in the random forest are \code{num\_medications} and \code{num\_lab\_procedures}: continuous inputs with
+many distinct values receive a sizeable MDI (0.036 each, ranks 4--5) while shuffling them barely changes the validation
+ROC-AUC ($\leq$0.0006).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q4_importance.png}
+  \caption{MDI (training data) and permutation importance (validation ROC-AUC drop, 10 repeats, $\pm$ sd), each scaled to
+  its maximum.}
+  \label{fig:q4imp}
+\end{figure}
+\input{tables/q4_importance}
+\input{tables/q4_agreement}
+\input{tables/q4_demo}
+
+\paragraph{When feature importance misleads.} A controlled check (Table~\ref{tab:q4demo}) appends three columns to the
+inputs and refits the finalised random forest and Gradient Boosting:
+\begin{enumerate}
+  \item \textbf{High-cardinality bias of MDI.} A uniform random number and a random code with 1{,}000 values carry no
+        information, yet they obtain MDI ranks 5 and 7 (random forest) and 4 and 7 (Gradient Boosting), above most real
+        clinical features. MDI is computed on the training data and sums the impurity decrease of every split; a variable
+        with many distinct values offers many candidate thresholds, so it is chosen often to fit noise in small nodes
+        \cite{strobl2007}. Permutation importance on held-out data correctly gives both columns $\approx$0 (ranks 16--32).
+        The same mechanism explains why \code{num\_lab\_procedures} has MDI rank 4 but a permutation importance of about
+        zero in the random forest.
+  \item \textbf{Correlated (here: duplicated) features.} With an exact copy of \code{number\_inpatient} available, the
+        importance of the strongest predictor is split between the two copies: MDI 0.48 $\rightarrow$ 0.25 + 0.22 (random
+        forest), and the permutation importance collapses from 0.092 to 0.027 + 0.020, because when one copy is shuffled
+        the model still reads the information from the other. Read naively, the most important variable looks only
+        moderately important -- and the validation ROC-AUC is unchanged (0.660), so the model itself has lost nothing.
+\end{enumerate}
+More generally, importance describes the \emph{model}, not causal effects in the patients, and with correlated inputs the
+credit is shared arbitrarily between them.
+\FloatBarrier
+
+%=====================================================================================================
+\section{Error analysis, robustness, uncertainty and limitations}
+%=====================================================================================================
+\subsection{Error analysis of the finalised Logistic Regression \Q{Q2e}}\label{sec:errors}
+The candidate with the best OOF Macro-F1 among the Q2 models (Logistic Regression, threshold 0.18) was analysed on
+validation; test labels were not inspected. Table~\ref{tab:q2examples} lists the ten most confident false negatives and
+false positives, Table~\ref{tab:q2slices} the error rates by input segment.
+
+\input{tables/q2_examples}
+\input{tables/q2_slices}
+
+\paragraph{Error patterns.}
+\begin{enumerate}
+  \item \textbf{``Silent'' readmissions (false negatives).} All ten most confident misses have \emph{no} prior inpatient
+        admission, nine were discharged home (code 1), stays are short (2--5 days) and the predicted risk is only
+        0.03--0.04. Nothing in their record distinguishes them from the 6.6\,\% readmission rate of this low-risk majority.
+        Across the whole validation set the model misses 92\,\% of the readmissions among patients without prior admission,
+        but only 4\,\% among patients with four or more.
+  \item \textbf{Frequent users who were not readmitted (false positives).} The ten most confident false alarms have 7--14
+        prior inpatient admissions and often several emergency visits (predicted risk 0.70--0.87). Among patients with
+        four or more prior admissions 93\,\% of the non-readmitted are flagged. These patients are genuinely high-risk --
+        30\,\% of them are readmitted -- but whether it happens within 30 days, after 31 days, or in another hospital is not
+        determined by the record.
+  \item \textbf{The model is essentially a ranking by utilisation history.} Error rates by segment follow
+        \code{number\_inpatient}, \code{number\_emergency} and the discharge destination almost exactly, while the
+        disease group, A1C result or age change the error rate much less. Long stays (6--14 days) triple the false-alarm
+        rate relative to short stays (1--2 days).
+\end{enumerate}
+
+\paragraph{Proposed improvements (without test labels).} (i) Features describing the \emph{timing} of the history (days
+since the last discharge, admissions in the last 30/90 days) computed strictly from encounters before the current one;
+(ii) interactions between history and discharge destination, or a non-linear model (which Q4 shows gives little gain on
+the current features -- so new information is more promising than new models); (iii) using the three-class label
+($<$30, $>$30, NO) to learn from the patients readmitted after 30 days instead of treating them as negatives; (iv) choosing
+the threshold from an explicit cost ratio, possibly per segment; (v) external information on post-discharge care, which
+is where the silent readmissions most likely originate.
+
+\subsection{Robustness to missing inputs \Q{Q5b}}
+\textbf{Scenario.} At deployment some fields of a hospital record are often missing (not recorded or not transferred
+between systems). A share $r\in\{10, 25, 50\,\%\}$ of \emph{all} input cells of the validation set was deleted completely at
+random; each severity was repeated with five random masks, and mask $k$ of severity $r$ was identical for every model.
+The frozen models (fitted on clean training data) and thresholds were used unchanged; missing values are handled by each
+pipeline's own training-fitted imputation and unknown-category rule. Results: Table~\ref{tab:q5rob}, Figure~\ref{fig:q5rob}.
+
+\input{tables/q5_robustness}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q5_robustness.png}
+  \caption{Validation Macro-F1 (frozen thresholds) and ROC-AUC against the share of deleted input cells; mean $\pm$ sd over
+  five masks.}
+  \label{fig:q5rob}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Ranking quality degrades similarly for all reasonable models:} ROC-AUC falls from 0.64--0.66 to
+        0.58--0.60 at 50\,\% missing cells for every model except Gradient Boosting (0.554) and Naive Bayes (0.524). The
+        variation over masks is small (sd $\leq$0.005 Macro-F1), so the differences between models are systematic.
+  \item \textbf{The random forest is the most robust} (Macro-F1 0.574 $\rightarrow$ 0.550 at 50\,\%, 96\,\% retained),
+        followed by $k$-NN and the single tree (95\,\%). Averaging many trees, each of which may route a sample through
+        other variables, buffers the loss of single inputs; $k$-NN with $k=801$ averages over so many neighbours that
+        individual missing cells matter little.
+  \item \textbf{Gradient Boosting loses most among the ensembles} (ROC-AUC $-0.106$ at 50\,\%). Its trees concentrate on a
+        few strong thresholds of \code{number\_inpatient} and the discharge code; when these are replaced by the median or
+        the unknown code, a sequence of trees that correct each other's errors no longer fits together.
+  \item \textbf{Logistic Regression keeps its ranking but loses its calibration to the threshold:} its ROC-AUC degrades like
+        that of the other models (0.584 at 50\,\%), but the share of patients above the frozen threshold rises from 11\,\%
+        to 36\,\%, so its Macro-F1 falls to 0.492. Missing categories turn into all-zero or ``infrequent'' one-hot columns,
+        which shifts every linear score in the same direction. Re-tuning the threshold, or monitoring the flagged share,
+        would recover most of this loss.
+  \item \textbf{Naive Bayes collapses} (Macro-F1 0.560 $\rightarrow$ 0.328 already at 10\,\%; at 50\,\% it flags every
+        patient). The medication columns have no missing values in training, so ``missing'' is mapped to the reserved
+        unknown code. With additive smoothing its likelihood is $\alpha/(N_c+\alpha K)$, which is about eight times larger for
+        the small positive class than for the negative class. Every deleted cell in such a column therefore multiplies the odds
+        of readmission by a similar factor, and over many columns these factors compound. This is a property of the
+        representation, not a coding error, and it shows that the conditional-independence assumption turns many small
+        biases into one large one.
+\end{itemize}
+
+\subsection{Uncertainty of a difference: paired bootstrap \Q{Q5c}}\label{sec:bootstrap}
+\textbf{Design.} Gradient Boosting (best ensemble by OOF Macro-F1) is compared with Logistic Regression (best linear
+model). The \textbf{sampling unit is the patient}: encounters of the same patient are dependent, so whole patients are drawn
+with replacement and all their encounters enter a resample together (cluster bootstrap \cite{efron1993}). For each data set
+2{,}000 resamples are drawn; both models are evaluated on the \emph{same} resample (paired) with their frozen thresholds, and
+the 95\,\% percentile interval of the difference GB $-$ LR is reported. Two sets of predictions are used: the training-set
+out-of-fold predictions (59{,}606 encounters of 42{,}009 patients) and, as an independent second view, the validation
+predictions (19{,}867 encounters of 13{,}943 patients). Results: Table~\ref{tab:q5boot}, Figure~\ref{fig:q5boot}.
+
+\input{tables/q5_bootstrap}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q5_bootstrap.png}
+  \caption{Bootstrap distribution of the paired difference Gradient Boosting $-$ Logistic Regression (OOF and validation),
+  95\,\% intervals dashed.}
+  \label{fig:q5boot}
+\end{figure}
+
+\textbf{Results.} On the OOF predictions the Macro-F1 difference is $+0.0019$ with a 95\,\% interval of
+$[-0.0019, +0.0054]$; on validation it is $+0.0010$, $[-0.0054, +0.0076]$. Both intervals contain zero, and Gradient
+Boosting is ahead in only three of the five CV folds. For ROC-AUC the OOF difference is $+0.0038$, $[+0.0003, +0.0073]$,
+just excluding zero, while the validation interval $[-0.0010, +0.0106]$ does not.
+
+\textbf{What the interval permits and does not permit.} It permits the statement that, for patients drawn from the same
+population as this cohort and at the frozen thresholds, the Macro-F1 advantage of Gradient Boosting over Logistic
+Regression is at most about 0.005--0.008 and may be zero or negative: the two models are \emph{statistically
+indistinguishable} in Macro-F1. For ROC-AUC there is weak evidence of a very small advantage (about 0.004) for Gradient
+Boosting. It does \emph{not} permit concluding that Logistic Regression is ``as good'' in general (absence of evidence is
+not evidence of equivalence; a formal equivalence test would need a pre-specified margin), nor anything about other
+hospitals, later years or other thresholds. The interval only reflects the sampling variability of the \emph{evaluation}
+patients: the models were fitted once, so variability due to the training sample or the random seed is not included.
+Finally, the OOF predictions were also used to choose the hyperparameters and thresholds of both models, which makes their
+absolute scores slightly optimistic; the validation interval is free of this selection effect.
+
+\subsection{Limitations and threats to validity}
+\begin{itemize}
+  \item \textbf{Data and population.} One US data set from 1999--2008. Clinical practice, coding (ICD-9 has since been
+        replaced by ICD-10) and readmission policies have changed, so the results are not directly transferable to current
+        hospitals or to other countries. Readmissions to hospitals outside the data network are invisible and are counted as
+        negatives (label noise).
+  \item \textbf{Random rather than temporal or hospital-level validation.} The partitions are random over patients; a
+        model would be deployed on \emph{later} patients and possibly other hospitals. The Q3 spatial check shows how much a
+        random split can understate the error under such a shift (RMSE $+22\,\%$).
+  \item \textbf{Weak signal.} All models reach ROC-AUC $\approx$0.65--0.67; the available features describe the hospital
+        stay, not the post-discharge situation. Model choice cannot compensate for missing information.
+  \item \textbf{Decision rule.} Thresholds maximise Macro-F1, a neutral proxy; a deployed model would need a threshold
+        derived from the actual costs of missed readmissions and unnecessary interventions.
+  \item \textbf{Re-use of data for decisions.} Training OOF predictions were used for tuning and for the bootstrap; the
+        validation set was used for several comparisons and for the robustness criterion of the selection (never for
+        tuning hyperparameters). The test set was used exactly once.
+  \item \textbf{Robustness scenario.} Missingness completely at random is a simplification; real missing values are often
+        informative (a test not performed). Only one corruption type was studied.
+  \item \textbf{Multi-criteria selection.} The interpretability and complexity scores are judgements, and min--max scaling
+        depends on the candidate set: the extreme robustness loss of Naive Bayes compresses the robustness scores of the other
+        six models into $[0.92, 1.0]$. The sensitivity analysis shows that the choice does not hinge on the exact weights.
+  \item \textbf{Search spaces and seeds.} Grids are finite and each model was fitted with a single seed; variability across
+        seeds was not measured (fold-to-fold variation is reported instead).
+  \item \textbf{Representation choices.} The ordinal encoding imposes an arbitrary order on categories, the ICD-9 grouping
+        into nine classes is coarse, and fairness across demographic groups (e.g.\ race, age) was not evaluated.
+\end{itemize}
+
+%=====================================================================================================
+\section{Final model selection and test-set evaluation (Question 5)}\label{sec:final}
+%=====================================================================================================
+\subsection{Candidates and cross-validation comparison \Q{Q5a}}
+All seven finalised classifiers enter the comparison: Logistic Regression (linear), Categorical Naive Bayes
+(probabilistic), $k$-NN (instance-based), the decision tree, and three ensembles (random forest; AdaBoost and Gradient
+Boosting). Their hyperparameters and thresholds are those of Q2/Q4 (re-derived from the OOF predictions and checked to be
+identical); the CV scores use the same five patient-grouped folds (Table~\ref{tab:q5cv}, Figure~\ref{fig:q5cv}).
+
+\input{tables/q5_cv}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q5_cv_folds.png}
+  \caption{Per-fold Macro-F1 and ROC-AUC (grey) with mean $\pm$ sd (red); dotted line = Dummy.}
+  \label{fig:q5cv}
+\end{figure}
+
+Four models form a leading group: Gradient Boosting ($0.5846\pm0.0051$), random forest ($0.5836\pm0.0052$), Logistic
+Regression ($0.5826\pm0.0057$) and the decision tree ($0.5805\pm0.0039$). The spread of their means (0.004) is smaller than
+one fold standard deviation (about 0.005), and the order changes from fold to fold (Logistic Regression is best in fold 5,
+the random forest in fold 4). AdaBoost, $k$-NN and Naive Bayes are clearly behind (0.560--0.572), but all models are far
+above the Dummy (0.470). $k$-NN has the largest fold-to-fold variation in Macro-F1 (sd 0.009) and Logistic Regression in
+ROC-AUC (0.010). The fold standard deviations mix model instability with differences in difficulty between folds; because
+all models share the folds, the paired comparison in Section~\ref{sec:bootstrap} is the more sensitive test.
+
+\subsection{Multi-criteria selection and sensitivity analysis \Q{Q5d}}
+\textbf{Criteria.} (1) \emph{Predictive performance}: CV Macro-F1 (training data). (2) \emph{Robustness}: Macro-F1 under
+missing inputs relative to the clean value, averaged over the three severities. (3) \emph{Interpretability}: 3 = the whole
+model can be read (coefficients of Logistic Regression); 2 = readable structure but many parameters or leaves (Naive Bayes
+conditional tables, a 33-leaf tree); 1 = many trees or instance-based, needs post-hoc explanation. (4)
+\emph{Training/inference cost}: mean of $\log_{10}$ fit seconds and $\log_{10}$ milliseconds per 1{,}000 predictions,
+single-threaded. (5) \emph{Implementation complexity}: number of tuned hyperparameters plus one for an extra representation
+step (binning for Naive Bayes). Each criterion is min--max scaled over the seven candidates (1 = best) and combined linearly.
+
+\textbf{Weights and their justification.} Performance 0.40, robustness 0.20, interpretability 0.20, cost 0.10, complexity
+0.10. Performance receives the largest weight because the model exists to identify at-risk patients, but not a majority,
+because the differences between the leading models are within resampling noise (Section~\ref{sec:bootstrap}) -- a large
+weight would reward noise. Robustness receives 0.20 because incomplete records are common in hospital data and a model
+that silently degrades is dangerous. Interpretability receives the same weight: a clinical risk score has to be
+explainable to clinicians and auditable for implausible or biased behaviour. Cost receives only 0.10 because every model
+trains in at most 31\,s and scores 1{,}000 patients in at most 0.2\,s -- negligible for a daily batch process; complexity
+receives 0.10 for maintainability (fewer hyperparameters, simpler retraining).
+
+\input{tables/q5_criteria}
+
+\textbf{Result.} Logistic Regression obtains the highest score (0.942), ahead of the decision tree (0.732) and Gradient
+Boosting (0.696) (Table~\ref{tab:q5crit}). It is within 0.002 of the best CV Macro-F1, the most interpretable, among the
+cheapest and the simplest; its weakness is the threshold shift under heavy missingness.
+
+\textbf{Sensitivity.} The choice is stable (Tables~\ref{tab:q5sens} and \ref{tab:q5dir}, Figure~\ref{fig:q5sens}): removing
+or doubling any single weight never changes it (smallest margin 0.057, when interpretability is removed -- then Gradient
+Boosting is second), and Logistic Regression also wins with equal weights and with interpretability- or cost-oriented
+weights. Only purely predictive weightings change the winner: with performance alone, Gradient Boosting wins by a scaled
+margin of 0.040 (0.002 Macro-F1), and with performance plus robustness the random forest wins by 0.017. Over 10{,}000
+random weight vectors Logistic Regression is selected in 97.2\,\% of cases (100\,\% of the 234 vectors within $\pm0.10$ of
+the frozen weights), the decision tree in 2.5\,\%. The selection therefore depends on whether any weight is given to
+non-predictive criteria, not on their exact values.
+
+\input{tables/q5_sensitivity}
+\input{tables/q5_dirichlet}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q5_sensitivity.png}
+  \caption{Left: share of 10{,}000 random weight vectors for which each candidate is selected. Right: scaled criteria.}
+  \label{fig:q5sens}
+\end{figure}
+
+\subsection{Freezing and single test-set evaluation \Q{Q5e}}
+Before any test row was loaded, the candidates' hyperparameters, thresholds, the weights, the rubric scores, the selection
+rule and the selected model (Logistic Regression) were written to \code{results/configs/q5\_frozen.json} (SHA-256
+\code{e459e01f\ldots}), and the split fingerprint was re-verified. The test rows (19{,}870 encounters, 14{,}038 patients,
+11.39\,\% positive) were then loaded once, every frozen candidate -- fitted on the training split only -- was scored once,
+and nothing was changed afterwards (Table~\ref{tab:q5test}, Figure~\ref{fig:q5testcm}).
+
+\input{tables/q5_test}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{q5_confusion_test.png}
+  \caption{Test confusion matrices of the frozen candidates; $\star$ = selected model.}
+  \label{fig:q5testcm}
+\end{figure}
+
+\textbf{Final result.} The selected Logistic Regression reaches a test Macro-F1 of \textbf{0.571} (95\,\% patient-level
+bootstrap interval 0.561--0.582), ROC-AUC 0.650 (0.636--0.663), PR-AUC 0.202 and accuracy 0.828. At its threshold it
+flags 2{,}229 of 19{,}870 patients (11.2\,\%); 24.1\,\% of them are readmitted within 30 days -- 2.1 times the base rate --
+and it identifies 23.8\,\% of all readmissions (538 of 2{,}263). Every model scores 0.002--0.009 Macro-F1 lower on test
+than on validation, a uniform and small drop consistent with sampling variation between two random patient samples
+rather than with overfitting to the validation set. On test, the four leading models are again practically tied (Logistic
+Regression 0.5713, random forest 0.5712, Gradient Boosting 0.5704, decision tree 0.5691) with heavily overlapping
+intervals; this confirms the conclusion of the paired bootstrap: on this task the choice between them must be made on
+criteria other than predictive performance. The test results were not used to revise any choice.
+
+\textbf{Overall conclusion.} With a leakage-safe protocol, all reasonable classifiers converge to the same modest
+discrimination (test ROC-AUC 0.644--0.656); the limiting factor is the information in the record, not the model class.
+Under that condition a regularised Logistic Regression is the defensible choice: it is statistically indistinguishable from
+the best ensemble, transparent, cheap and simple to maintain; its threshold should be monitored when records are
+incomplete.
+
+%=====================================================================================================
+\section{LLM Usage Disclosure}
+%=====================================================================================================
+In strict accordance with the examination instructions, a large language model was used solely for coding, debugging, and environment setup assistance. The model was not used to fabricate results, design the scientific conclusions, or write the scientific interpretation of this report. All experimental design decisions, metric analyses, and written interpretations were carried out by the student.
+
+\begin{itemize}
+    \item \textbf{Tool and model:} Claude (Anthropic), model Claude Opus 5.5, accessed through the Claude Code extension in Visual Studio Code.
+    \item \textbf{Coding assistance:} Used to assist with boilerplate code, modular refactoring of helper functions in \texttt{src/} (data loading, preprocessing pipelines, evaluation utilities, tree/ensemble staged-prediction wrappers, bootstrap, and robustness routines), structuring the execution notebooks (\texttt{01}--\texttt{09}), and writing the automation script (\texttt{report/make\_tables.py}) that exports saved result files into LaTeX tables.
+    \item \textbf{Debugging assistance:} Used to diagnose and resolve code errors, verify cross-platform consistency between local (Windows) and Google Colab (Linux) runs, and fix an operating-system-dependent SHA-256 split fingerprint mismatch caused by line-ending differences (CRLF vs.\ LF).
+    \item \textbf{Environment setup assistance:} Used to pin package versions in \texttt{requirements.txt}, generate the hardware/software environment summary script (\texttt{src/environment.py}), and configure notebook execution commands for reproducible re-runs in Google Colab.
+    \item \textbf{Result and interpretation integrity:} Every reported metric, table entry, and figure was generated deterministically by executing the repository code on the original datasets; no outputs were generated or modified by the language model. All analytical commentary and model-selection reasoning in this report were written independently by the student.
+    \item \textbf{Representative prompts (translated from Turkish):}
+    \begin{itemize}
+        \item \emph{``Help me set up the notebook execution and \texttt{requirements.txt} so I can re-run the latest experiment in Google Colab.''}
+        \item \emph{``The split SHA-256 hash differs between Windows and Linux---find the cause and fix the hashing function.''}
+        \item \emph{``Refactor the cross-validation loop and staged prediction helper for Q4 so the ensemble grid search runs without duplicating preprocessing fits.''}
+        \item \emph{``Debug the table-generation script (\texttt{report/make\_tables.py}) so it reads the saved CSV/JSON outputs and formats them cleanly for LaTeX.''}
+    \end{itemize}
+\end{itemize}
+
+%=====================================================================================================
+\begin{thebibliography}{99}\small
+\bibitem{strack2014} B.~Strack, J.~P.~DeShazo, C.~Gennings, J.~L.~Olmo, S.~Ventura, K.~J.~Cios, J.~N.~Clore.
+  Impact of HbA1c measurement on hospital readmission rates: analysis of 70,000 clinical database patient records.
+  \emph{BioMed Research International}, 2014:781670, 2014.
+\bibitem{uci_diabetes} Diabetes 130-US Hospitals for Years 1999--2008. UCI Machine Learning Repository,
+  \url{https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008}.
+\bibitem{pace1997} R.~K.~Pace, R.~Barry. Sparse spatial autoregressions.
+  \emph{Statistics \& Probability Letters}, 33(3):291--297, 1997.
+\bibitem{sklearn} F.~Pedregosa et al. Scikit-learn: machine learning in Python.
+  \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\bibitem{hastie2009} T.~Hastie, R.~Tibshirani, J.~Friedman. \emph{The Elements of Statistical Learning}, 2nd ed.
+  Springer, 2009.
+\bibitem{breiman1984} L.~Breiman, J.~Friedman, R.~Olshen, C.~Stone. \emph{Classification and Regression Trees}.
+  Wadsworth, 1984.
+\bibitem{breiman1996} L.~Breiman. Bagging predictors. \emph{Machine Learning}, 24(2):123--140, 1996.
+\bibitem{breiman2001} L.~Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.
+\bibitem{freund1997} Y.~Freund, R.~E.~Schapire. A decision-theoretic generalization of on-line learning and an
+  application to boosting. \emph{Journal of Computer and System Sciences}, 55(1):119--139, 1997.
+\bibitem{friedman2001} J.~H.~Friedman. Greedy function approximation: a gradient boosting machine.
+  \emph{Annals of Statistics}, 29(5):1189--1232, 2001.
+\bibitem{strobl2007} C.~Strobl, A.-L.~Boulesteix, A.~Zeileis, T.~Hothorn. Bias in random forest variable importance
+  measures: illustrations, sources and a solution. \emph{BMC Bioinformatics}, 8:25, 2007.
+\bibitem{kaufman2012} S.~Kaufman, S.~Rosset, C.~Perlich, O.~Stitelman. Leakage in data mining: formulation, detection,
+  and avoidance. \emph{ACM Transactions on Knowledge Discovery from Data}, 6(4):15, 2012.
+\bibitem{efron1993} B.~Efron, R.~J.~Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\bibitem{saito2015} T.~Saito, M.~Rehmsmeier. The precision-recall plot is more informative than the ROC plot when
+  evaluating binary classifiers on imbalanced datasets. \emph{PLoS ONE}, 10(3):e0118432, 2015.
+\end{thebibliography}
+
+\appendix
+\section{Reproducibility appendix}
+\paragraph{Repository.} \url{https://github.com/YasarUST/ceng463-midterm} (notebooks, source code, configurations,
+all result tables and figures; the raw data set must be downloaded separately, see \code{README.md}).
+
+\paragraph{Commands.}
+{\small
+\begin{verbatim}
+pip install -r requirements.txt   # numpy, pandas, scikit-learn, ... (pinned)
+cd notebooks
+# run in this order; 02 writes the fixed split, 08 takes ~45 min, 09 ~7 min
+for nb in 01_data_audit 02_splits 03_preprocessing 04_leakage_demo \
+          05_protocol 06_classifiers 07_regression \
+          08_trees_ensembles 09_model_selection; do
+  jupyter nbconvert --to notebook --execute --inplace \
+      --ExecutePreprocessor.timeout=-1 $nb.ipynb
+done
+cd ..
+python src/environment.py         # hardware / software summary
+python report/make_tables.py      # LaTeX tables, copies notebook figures
+python report/make_figures.py     # redraws the figures at print size
+\end{verbatim}}
+\noindent The notebook-question map is 01--05 = Q1, 06 = Q2, 07 = Q3, 08 = Q4, 09 = Q5. \code{make\_figures.py} only
+redraws the notebooks' figures from the saved result files with a canvas equal to the printed size (larger fonts); three
+figures whose inputs were not saved (the depth-3 tree, the Ridge/Lasso paths, the Q3 residual plots) are refitted with the
+frozen settings, and the script asserts that they reproduce the saved numbers.
+
+\paragraph{Key files.}
+\begin{itemize}
+  \item Fixed partitions (in \code{results/splits/}): \code{split\_assignment.csv} (SHA-256 \code{17cd8c33\ldots}) and
+        \code{q3\_split\_assignment.csv} (SHA-256 \code{8c1d9066\ldots}). The fingerprints are computed after normalising
+        line endings, so they are identical on Windows and Linux.
+  \item Frozen configurations (in \code{results/configs/}): \code{q2\_best.json}, \code{q3\_best.json},
+        \code{q4\_best.json} and \code{q5\_frozen.json} (SHA-256 \code{e459e01f\ldots}).
+  \item Predictions of every Q5 candidate (OOF, validation, test): \code{results/predictions/}.
+\end{itemize}
+
+\section{Dataset audit table}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\input{tables/q1_audit}}
+
+\end{document}

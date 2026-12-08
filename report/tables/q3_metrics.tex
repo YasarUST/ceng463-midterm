@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Regression results in US dollars (MAE, RMSE) and $R^2$. CV = 5-fold KFold on the training split; test evaluated once after freezing.}
+\label{tab:q3metrics}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+model & CV RMSE & sd & train RMSE & val MAE & val RMSE & val $R^2$ & test MAE & test RMSE & test $R^2$ \\
+\midrule
+Dummy & 115441 & 1676 & 115446 & 91423 & 115745 & -0.0000 & 90903 & 114878 & -0.0000 \\
+OLS & 67446 & 1327 & 67394 & 48772 & 67335 & 0.6616 & 49354 & 68047 & 0.6491 \\
+Ridge & 67446 & 1327 & 67394 & 48772 & 67335 & 0.6616 & 49354 & 68047 & 0.6491 \\
+Lasso & 67446 & 1327 & 67394 & 48772 & 67335 & 0.6616 & 49354 & 68047 & 0.6491 \\
+DecisionTree & 60640 & 1423 & 49680 & 40525 & 60596 & 0.7259 & 40896 & 60115 & 0.7262 \\
+RandomForest & 50166 & 1334 & 18451 & 33859 & 49703 & 0.8156 & 34225 & 50575 & 0.8062 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

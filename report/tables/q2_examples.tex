@@ -1,0 +1,34 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{The 10 most confident false negatives and false positives of Logistic Regression on validation (threshold 0.18). LOS = time in hospital (days); inpat./emerg. = prior inpatient / emergency visits; A1C None = HbA1c test not performed.}
+\label{tab:q2examples}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+row & err. & p & age & LOS & inpat. & emerg. & meds & diagn. & disch. & diag 1 & A1C & insulin \\
+\midrule
+10{,}008 & FN & 0.033 & [40-50) & 2 & 0 & 0 & 9 & 5 & 1 & Respiratory & $>$8 & Steady \\
+6{,}486 & FN & 0.039 & [60-70) & 3 & 0 & 0 & 4 & 3 & 1 & Neoplasms & None & No \\
+1{,}108 & FN & 0.039 & [60-70) & 3 & 0 & 0 & 15 & 6 & 1 & Circulatory & None & No \\
+5{,}793 & FN & 0.039 & [60-70) & 4 & 0 & 0 & 16 & 5 & 1 & Injury & None & Steady \\
+7{,}511 & FN & 0.040 & [60-70) & 3 & 0 & 0 & 12 & 3 & 1 & Musculoskeletal & None & No \\
+2{,}230 & FN & 0.042 & [10-20) & 2 & 0 & 0 & 7 & 3 & 1 & Diabetes & $>$8 & Steady \\
+8{,}427 & FN & 0.042 & [70-80) & 2 & 0 & 1 & 22 & 3 & 1 & Injury & None & No \\
+7{,}192 & FN & 0.042 & [40-50) & 4 & 0 & 0 & 23 & 4 & 1 & Other & None & No \\
+5{,}368 & FN & 0.043 & [90-100) & 5 & 0 & 0 & 13 & 3 & 1 & Circulatory & None & No \\
+98 & FN & 0.044 & [60-70) & 4 & 0 & 0 & 16 & 3 & 25 & Neoplasms & None & Down \\
+19{,}064 & FP & 0.868 & [20-30) & 3 & 14 & 8 & 13 & 9 & 1 & Diabetes & None & Up \\
+10{,}078 & FP & 0.845 & [30-40) & 2 & 13 & 4 & 14 & 9 & 2 & Musculoskeletal & None & Up \\
+9{,}484 & FP & 0.837 & [50-60) & 9 & 14 & 10 & 26 & 8 & 1 & Respiratory & None & Up \\
+9{,}811 & FP & 0.764 & [50-60) & 6 & 12 & 8 & 22 & 8 & 1 & Circulatory & None & Down \\
+11{,}983 & FP & 0.762 & [80-90) & 1 & 7 & 0 & 17 & 9 & 22 & Circulatory & None & Steady \\
+10{,}774 & FP & 0.721 & [50-60) & 4 & 11 & 7 & 18 & 9 & 1 & Circulatory & None & Down \\
+10{,}100 & FP & 0.721 & [30-40) & 7 & 14 & 4 & 15 & 7 & 1 & Other & None & Down \\
+19{,}757 & FP & 0.707 & [60-70) & 4 & 7 & 0 & 21 & 9 & 22 & Injury & None & Up \\
+19{,}250 & FP & 0.701 & [70-80) & 6 & 10 & 3 & 24 & 9 & 6 & Circulatory & None & Steady \\
+12{,}804 & FP & 0.696 & [30-40) & 1 & 9 & 9 & 3 & 9 & 5 & Injury & None & No \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -40,3 +40,9 @@ Run the notebooks in order. `02_splits.ipynb` (~6 min) writes the fixed train/va
 
 Outputs are written to `results/tables`, `results/figures`, `results/splits`, `results/configs` and
 `results/predictions`.
+
+## Report
+    python report/make_tables.py     # builds report/tables/*.tex and copies figures into report/figures
+    python report/make_figures.py    # redraws the report figures at print size (readable fonts) from results/
+
+Then compile `report/main.tex` with pdfLaTeX (e.g. upload the `report/` folder to Overleaf).

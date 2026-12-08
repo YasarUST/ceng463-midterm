@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Random forest (300 trees, depth 6) on validation: mean pairwise correlation of 100 trees' predicted probabilities, single-tree vs.\ forest ROC-AUC.}
+\label{tab:q4div}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+max\_features & mean tree corr. & mean single-tree AUC & forest AUC & mean depth & mean leaves & forest $-$ single AUC \\
+\midrule
+sqrt & 0.4144 & 0.6049 & 0.6563 & 6.0 & 57.2 & 0.0514 \\
+0.33 & 0.5377 & 0.6225 & 0.6600 & 6.0 & 58.4 & 0.0375 \\
+0.66 & 0.6425 & 0.6388 & 0.6607 & 6.0 & 60.1 & 0.0219 \\
+1.0 & 0.6785 & 0.6419 & 0.6598 & 6.0 & 60.2 & 0.0179 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

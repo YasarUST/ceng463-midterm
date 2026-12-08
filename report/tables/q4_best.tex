@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Selected Q4 configurations (5-fold OOF on the training set) and training-fold scores.}
+\label{tab:q4best}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+model & selected configuration & OOF Macro-F1 & thr. & fold sd & CV ROC-AUC & train-fold Macro-F1 & train-fold ROC-AUC \\
+\midrule
+DecisionTree & entropy, depth 8, min leaf 400, ccp 1e-4 & 0.5806 & 0.2000 & 0.0039 & 0.6581 & 0.5830 & 0.6760 \\
+RandomForest & 300 trees, depth 6, max\_features 1.0 & 0.5836 & 0.1800 & 0.0052 & 0.6674 & 0.5996 & 0.6886 \\
+AdaBoost & 500 stumps, learning rate 1.0 & 0.5722 & 0.3900 & 0.0040 & 0.6601 & 0.5748 & 0.6680 \\
+GradientBoosting & 100 trees, depth 3, learning rate 0.3 & 0.5845 & 0.1900 & 0.0051 & 0.6700 & 0.6130 & 0.7182 \\
+LogReg (Q2 reference) & C = 0.1 (from Q2) & 0.5826 & 0.1800 & 0.0057 & 0.6661 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Gini vs.\ entropy: best configuration of each criterion (5-fold OOF on the training set).}
+\label{tab:q4crit}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrr}
+\toprule
+criterion & max depth & min leaf & ccp $\alpha$ & OOF Macro-F1 & thr. & CV ROC-AUC & train ROC-AUC \\
+\midrule
+entropy & 8 & 400 & 0.0001 & 0.5806 & 0.20 & 0.6581 & 0.6760 \\
+gini & 6 & 100 & 0.0001 & 0.5801 & 0.18 & 0.6574 & 0.6599 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize Paired difference entropy $-$ gini over the 84 configurations that differ only in the criterion: OOF Macro-F1 mean +0.0003 (min -0.0238, max +0.0061); CV ROC-AUC mean +0.0062 (min -0.0694, max +0.0241).}
+\end{table}

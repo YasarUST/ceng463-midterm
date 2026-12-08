@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Validation errors of the finalised Logistic Regression by input segment.}
+\label{tab:q2slices}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+feature & level & n & pos. share & mean p & miss rate (y=1) & false-alarm rate (y=0) & error rate \\
+\midrule
+number\_inpatient & 0 & 13{,}200 & 0.084 & 0.089 & 0.918 & 0.026 & 0.101 \\
+number\_inpatient & 1 & 3{,}788 & 0.137 & 0.121 & 0.878 & 0.068 & 0.178 \\
+number\_inpatient & 2-3 & 2{,}170 & 0.200 & 0.175 & 0.573 & 0.354 & 0.398 \\
+number\_inpatient & 4+ & 709 & 0.296 & 0.325 & 0.038 & 0.928 & 0.664 \\
+number\_emergency & 0 & 17{,}658 & 0.106 & 0.108 & 0.801 & 0.077 & 0.154 \\
+number\_emergency & 1 & 1{,}451 & 0.136 & 0.135 & 0.685 & 0.160 & 0.231 \\
+number\_emergency & 2+ & 758 & 0.244 & 0.198 & 0.438 & 0.335 & 0.360 \\
+discharged\_home & home (1) & 12{,}051 & 0.093 & 0.093 & 0.862 & 0.037 & 0.114 \\
+discharged\_home & other & 7{,}816 & 0.145 & 0.144 & 0.661 & 0.181 & 0.251 \\
+time\_in\_hospital & 1-2 & 6{,}108 & 0.093 & 0.096 & 0.845 & 0.050 & 0.124 \\
+time\_in\_hospital & 3-5 & 8{,}253 & 0.120 & 0.113 & 0.743 & 0.087 & 0.166 \\
+time\_in\_hospital & 6-14 & 5{,}506 & 0.129 & 0.133 & 0.721 & 0.147 & 0.221 \\
+A1Cresult & $>$7 & 732 & 0.086 & 0.103 & 0.841 & 0.063 & 0.130 \\
+A1Cresult & $>$8 & 1{,}636 & 0.108 & 0.095 & 0.819 & 0.048 & 0.131 \\
+A1Cresult & None & 16{,}532 & 0.117 & 0.117 & 0.747 & 0.101 & 0.176 \\
+A1Cresult & Norm & 967 & 0.100 & 0.094 & 0.887 & 0.038 & 0.123 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

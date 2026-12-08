@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Selected Q2 configurations (5-fold OOF on the training set).}
+\label{tab:q2best}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+model & selected configuration & OOF Macro-F1 & thr. & fold sd & CV ROC-AUC & CV PR-AUC & Macro-F1 @0.5 \\
+\midrule
+Dummy & most frequent & 0.4698 & 0.5000 & 0.0000 & 0.5000 & 0.1139 & 0.4698 \\
+LogReg & C = 0.1, no class weight & 0.5826 & 0.1800 & 0.0057 & 0.6661 & 0.2238 & 0.4917 \\
+NaiveBayes & CategoricalNB, 10 quantile bins, $\alpha$ = 1 & 0.5602 & 0.2300 & 0.0023 & 0.6502 & 0.1864 & 0.5037 \\
+kNN & k = 801, distance weights & 0.5685 & 0.1500 & 0.0087 & 0.6451 & 0.2094 & 0.4698 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

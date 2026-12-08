@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Variance inflation factors (training split) on raw and $\log1p$ features, and correlation with the target.}
+\label{tab:q3vif}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrr}
+\toprule
+model & VIF\_raw & VIF\_log\_features & corr\_with\_target \\
+\midrule
+AveBedrms & 5.314 & 2.054 & -0.056 \\
+AveOccup & 1.010 & 1.081 & -0.029 \\
+AveRooms & 6.786 & 3.353 & 0.183 \\
+HouseAge & 1.244 & 1.225 & 0.102 \\
+Latitude & 9.472 & 9.796 & -0.140 \\
+Longitude & 9.095 & 9.333 & -0.050 \\
+MedInc & 2.650 & 2.602 & 0.693 \\
+Population & 1.142 & 1.186 & -0.025 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

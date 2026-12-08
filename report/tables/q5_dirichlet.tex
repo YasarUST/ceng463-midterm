@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Share of 10{,}000 random weight vectors (Dirichlet(1,\ldots,1)) for which each candidate is selected; ``near default'' = every weight within $\pm 0.10$ of the frozen weights.}
+\label{tab:q5dir}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrr}
+\toprule
+model & share selected (all weights) & share selected (near default) \\
+\midrule
+LogReg & 0.9725 & 1.0000 \\
+NaiveBayes & 0.0002 & 0.0000 \\
+kNN & 0.0006 & 0.0000 \\
+DecisionTree & 0.0246 & 0.0000 \\
+RandomForest & 0.0008 & 0.0000 \\
+AdaBoost & 0.0000 & 0.0000 \\
+GradientBoosting & 0.0013 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

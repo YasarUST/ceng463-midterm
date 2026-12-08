@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Preprocessing variant per model family; all learned steps are fitted inside the training (fold) data.}
+\label{tab:prepmodel}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{p{2.8cm}p{1.9cm}p{1.2cm}p{1.6cm}p{2.2cm}p{4.6cm}}
+\toprule
+model & variant & scaling & categorical encoding & missing values & reason \\
+\midrule
+Logistic Regression & onehot\_scaled & yes & one-hot & impute + indicator & gradient-based fit and L2/L1 penalty depend on feature scale; needs numeric inputs \\
+k-NN & onehot\_scaled & yes & one-hot & impute + indicator & Euclidean distance is dominated by large-scale features \\
+Categorical Naive Bayes & discretized & no (binned) & ordinal codes & impute; 'missing' level & models P(feature value | class) for discrete values only \\
+Decision Tree / RF / AdaBoost / GB & ordinal & no & ordinal codes & impute; 'missing' level & threshold splits are invariant to monotone rescaling \\
+Dummy (majority) & any & no & - & - & ignores the features \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

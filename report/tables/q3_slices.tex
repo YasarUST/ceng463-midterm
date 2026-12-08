@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Validation residuals (actual $-$ predicted, US\$) by slice.}
+\label{tab:q3slices}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrr}
+\toprule
+model & slice & n & mean residual & MAE & RMSE \\
+\midrule
+Ridge & all & 4{,}128 & -313 & 48{,}772 & 67{,}335 \\
+Ridge & target at cap ($\geq$ 5.0) & 204 & 94{,}549 & 131{,}506 & 152{,}013 \\
+Ridge & target $<$ 1.0 & 716 & -30{,}275 & 43{,}262 & 54{,}963 \\
+Ridge & MedInc top decile (train cut) & 396 & 16{,}337 & 62{,}824 & 81{,}362 \\
+Ridge & MedInc bottom decile (train cut) & 417 & 7{,}653 & 42{,}176 & 67{,}543 \\
+Ridge & AveOccup outside 3xIQR fence & 20 & 80{,}715 & 120{,}509 & 174{,}639 \\
+Ridge & AveRooms outside 3xIQR fence & 34 & -48{,}364 & 89{,}010 & 109{,}104 \\
+Ridge & HouseAge = 52 (top-coded) & 255 & 17{,}823 & 73{,}040 & 93{,}125 \\
+RandomForest & all & 4{,}128 & -1{,}362 & 33{,}859 & 49{,}703 \\
+RandomForest & target at cap ($\geq$ 5.0) & 204 & 75{,}077 & 75{,}077 & 100{,}387 \\
+RandomForest & target $<$ 1.0 & 716 & -26{,}674 & 27{,}370 & 36{,}999 \\
+RandomForest & MedInc top decile (train cut) & 396 & 5{,}673 & 46{,}453 & 61{,}971 \\
+RandomForest & MedInc bottom decile (train cut) & 417 & -4{,}362 & 27{,}167 & 45{,}530 \\
+RandomForest & AveOccup outside 3xIQR fence & 20 & 15{,}726 & 68{,}844 & 98{,}035 \\
+RandomForest & AveRooms outside 3xIQR fence & 34 & -11{,}769 & 56{,}157 & 75{,}854 \\
+RandomForest & HouseAge = 52 (top-coded) & 255 & 3{,}683 & 46{,}116 & 63{,}233 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Paired patient-level bootstrap (2{,}000 resamples per data set; fixed thresholds).}
+\label{tab:q5boot}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllrrrrr}
+\toprule
+predictions & model / difference & metric & point estimate & 95\% CI low & 95\% CI high & boot. sd & share $>$ 0 \\
+\midrule
+OOF (train) & GradientBoosting $-$ LogReg & macro\_f1 & 0.0019 & -0.0019 & 0.0054 & 0.0019 & 0.8555 \\
+OOF (train) & GradientBoosting & macro\_f1 & 0.5845 & 0.5779 & 0.5914 & 0.0034 & -- \\
+OOF (train) & LogReg & macro\_f1 & 0.5826 & 0.5764 & 0.5893 & 0.0034 & -- \\
+OOF (train) & GradientBoosting $-$ LogReg & roc\_auc & 0.0038 & 0.0003 & 0.0073 & 0.0018 & 0.9860 \\
+OOF (train) & GradientBoosting & roc\_auc & 0.6699 & 0.6619 & 0.6775 & 0.0040 & -- \\
+OOF (train) & LogReg & roc\_auc & 0.6660 & 0.6582 & 0.6740 & 0.0040 & -- \\
+validation & GradientBoosting $-$ LogReg & macro\_f1 & 0.0010 & -0.0054 & 0.0076 & 0.0034 & 0.6155 \\
+validation & GradientBoosting & macro\_f1 & 0.5761 & 0.5655 & 0.5861 & 0.0053 & -- \\
+validation & LogReg & macro\_f1 & 0.5750 & 0.5642 & 0.5851 & 0.0054 & -- \\
+validation & GradientBoosting $-$ LogReg & roc\_auc & 0.0048 & -0.0010 & 0.0106 & 0.0029 & 0.9550 \\
+validation & GradientBoosting & roc\_auc & 0.6602 & 0.6469 & 0.6730 & 0.0067 & -- \\
+validation & LogReg & roc\_auc & 0.6554 & 0.6421 & 0.6681 & 0.0067 & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Sensitivity of the selection to the weights (one weight removed or doubled and renormalised; named scenarios).}
+\label{tab:q5sens}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrllr}
+\toprule
+analysis & setting & $w_{perf}$ & $w_{rob}$ & $w_{int}$ & $w_{cost}$ & $w_{cpx}$ & selected & runner-up & margin \\
+\midrule
+default & default & 0.40 & 0.20 & 0.20 & 0.10 & 0.10 & LogReg & DecisionTree & 0.21 \\
+one-at-a-time & performance set to 0 & 0.00 & 0.33 & 0.33 & 0.17 & 0.17 & LogReg & DecisionTree & 0.29 \\
+one-at-a-time & performance doubled & 0.57 & 0.14 & 0.14 & 0.07 & 0.07 & LogReg & GradientBoosting & 0.15 \\
+one-at-a-time & robustness set to 0 & 0.50 & 0.00 & 0.25 & 0.12 & 0.12 & LogReg & DecisionTree & 0.28 \\
+one-at-a-time & robustness doubled & 0.33 & 0.33 & 0.17 & 0.08 & 0.08 & LogReg & DecisionTree & 0.16 \\
+one-at-a-time & interpretability set to 0 & 0.50 & 0.25 & 0.00 & 0.12 & 0.12 & LogReg & GradientBoosting & 0.06 \\
+one-at-a-time & interpretability doubled & 0.33 & 0.17 & 0.33 & 0.08 & 0.08 & LogReg & DecisionTree & 0.26 \\
+one-at-a-time & cost set to 0 & 0.44 & 0.22 & 0.22 & 0.00 & 0.11 & LogReg & GradientBoosting & 0.24 \\
+one-at-a-time & cost doubled & 0.36 & 0.18 & 0.18 & 0.18 & 0.09 & LogReg & DecisionTree & 0.18 \\
+one-at-a-time & complexity set to 0 & 0.44 & 0.22 & 0.22 & 0.11 & 0.00 & LogReg & DecisionTree & 0.12 \\
+one-at-a-time & complexity doubled & 0.36 & 0.18 & 0.18 & 0.09 & 0.18 & LogReg & GradientBoosting & 0.27 \\
+scenario & equal weights & 0.20 & 0.20 & 0.20 & 0.20 & 0.20 & LogReg & DecisionTree & 0.28 \\
+scenario & performance only & 1.00 & 0.00 & 0.00 & 0.00 & 0.00 & GradientBoosting & RandomForest & 0.04 \\
+scenario & performance + robustness & 0.50 & 0.50 & 0.00 & 0.00 & 0.00 & RandomForest & GradientBoosting & 0.02 \\
+scenario & clinical audit (interpretability first) & 0.30 & 0.15 & 0.40 & 0.05 & 0.10 & LogReg & DecisionTree & 0.31 \\
+scenario & deployment (cost first) & 0.30 & 0.20 & 0.05 & 0.35 & 0.10 & LogReg & DecisionTree & 0.09 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Controlled importance check: two pure-noise columns and an exact copy of \texttt{number\_inpatient} appended to the inputs.}
+\label{tab:q4demo}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllrrrr}
+\toprule
+model & inputs & feature & MDI & MDI rank & perm. $\Delta$AUC & perm. rank \\
+\midrule
+RandomForest & original inputs & number\_inpatient & 0.4766 & 1 & 0.0920 & 1 \\
+RandomForest & original inputs & num\_lab\_procedures & 0.0356 & 4 & 0.0002 & 15 \\
+RandomForest & with 3 added columns & number\_inpatient & 0.2497 & 1 & 0.0271 & 2 \\
+RandomForest & with 3 added columns & number\_inpatient\_copy & 0.2195 & 2 & 0.0196 & 3 \\
+RandomForest & with 3 added columns & noise\_continuous & 0.0306 & 5 & 0.0002 & 16 \\
+RandomForest & with 3 added columns & noise\_1000\_codes & 0.0284 & 7 & -0.0000 & 27 \\
+RandomForest & with 3 added columns & num\_lab\_procedures & 0.0305 & 6 & 0.0002 & 17 \\
+GradientBoosting & original inputs & number\_inpatient & 0.4119 & 1 & 0.0747 & 1 \\
+GradientBoosting & original inputs & num\_lab\_procedures & 0.0386 & 4 & 0.0034 & 6 \\
+GradientBoosting & with 3 added columns & number\_inpatient & 0.1509 & 3 & 0.0188 & 3 \\
+GradientBoosting & with 3 added columns & number\_inpatient\_copy & 0.2399 & 1 & 0.0257 & 2 \\
+GradientBoosting & with 3 added columns & noise\_continuous & 0.0526 & 4 & -0.0003 & 32 \\
+GradientBoosting & with 3 added columns & noise\_1000\_codes & 0.0321 & 7 & -0.0001 & 27 \\
+GradientBoosting & with 3 added columns & num\_lab\_procedures & 0.0356 & 6 & 0.0024 & 7 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

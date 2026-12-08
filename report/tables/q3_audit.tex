@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{California Housing: audit of the full table (no missing values; target in units of \$100{,}000).}
+\label{tab:q3audit}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+column & dtype & missing & n\_unique & min & median & max & skew & rows\_at\_max \\
+\midrule
+MedInc & float64 & 0 & 12{,}928 & 0.500 & 3.535 & 15.000 & 1.65 & 49 \\
+HouseAge & float64 & 0 & 52 & 1.000 & 29.000 & 52.000 & 0.06 & 1{,}273 \\
+AveRooms & float64 & 0 & 19{,}392 & 0.846 & 5.229 & 141.909 & 20.70 & 1 \\
+AveBedrms & float64 & 0 & 14{,}233 & 0.333 & 1.049 & 34.067 & 31.32 & 1 \\
+Population & float64 & 0 & 3{,}888 & 3.000 & 1166.000 & 35682.000 & 4.94 & 1 \\
+AveOccup & float64 & 0 & 18{,}841 & 0.692 & 2.818 & 1243.333 & 97.64 & 1 \\
+Latitude & float64 & 0 & 862 & 32.540 & 34.260 & 41.950 & 0.47 & 2 \\
+Longitude & float64 & 0 & 844 & -124.350 & -118.490 & -114.310 & -0.30 & 1 \\
+MedHouseVal & float64 & 0 & 3{,}842 & 0.150 & 1.797 & 5.000 & 0.98 & 965 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

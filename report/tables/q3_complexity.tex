@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Training vs.\ cross-validated RMSE (US\$) along three complexity axes.}
+\label{tab:q3complexity}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrr}
+\toprule
+model & parameter & value & train RMSE & CV RMSE & CV sd \\
+\midrule
+OLS polynomial & degree & 1 & 67{,}386 & 67{,}446 & 1{,}327 \\
+OLS polynomial & degree & 2 & 60{,}429 & 62{,}328 & 2{,}540 \\
+OLS polynomial & degree & 3 & 56{,}209 & 75{,}816 & 22{,}545 \\
+OLS polynomial & degree & 4 & 50{,}970 & 458{,}301 & 306{,}476 \\
+Ridge(10) polynomial & degree & 1 & 67{,}388 & 67{,}448 & 1{,}328 \\
+Ridge(10) polynomial & degree & 2 & 60{,}454 & 62{,}331 & 2{,}605 \\
+Ridge(10) polynomial & degree & 3 & 56{,}447 & 67{,}787 & 12{,}181 \\
+Ridge(10) polynomial & degree & 4 & 52{,}412 & 76{,}501 & 9{,}061 \\
+Decision tree & max\_depth & 2 & 84{,}946 & 85{,}413 & 1{,}784 \\
+Decision tree & max\_depth & 4 & 73{,}125 & 74{,}455 & 1{,}323 \\
+Decision tree & max\_depth & 6 & 63{,}733 & 67{,}550 & 1{,}387 \\
+Decision tree & max\_depth & 8 & 54{,}089 & 64{,}410 & 1{,}278 \\
+Decision tree & max\_depth & 10 & 43{,}483 & 64{,}172 & 1{,}823 \\
+Decision tree & max\_depth & 12 & 32{,}586 & 67{,}684 & 1{,}504 \\
+Decision tree & max\_depth & 15 & 18{,}506 & 71{,}197 & 1{,}099 \\
+Decision tree & max\_depth & 25 & 873 & 72{,}901 & 1{,}810 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

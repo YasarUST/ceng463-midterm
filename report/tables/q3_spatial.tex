@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Random vs.\ spatially grouped cross-validation on the training split (0.5$^\circ$ map cells as groups).}
+\label{tab:q3spatial}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrr}
+\toprule
+model & CV scheme & CV RMSE & sd \\
+\midrule
+Ridge (alpha=1, log features) & random KFold & 67{,}446 & 1{,}327 \\
+Ridge (alpha=1, log features) & spatial GroupKFold & 68{,}908 & 9{,}505 \\
+RandomForest (200 trees, min\_samples\_leaf=2) & random KFold & 51{,}273 & 1{,}141 \\
+RandomForest (200 trees, min\_samples\_leaf=2) & spatial GroupKFold & 62{,}729 & 11{,}994 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

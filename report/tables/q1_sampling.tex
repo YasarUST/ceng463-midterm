@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Stratified vs.\ ordinary random sampling: 30 repetitions per scheme, 20\,\% held-out part. Deviation = $|$held-out positive share $-$ cohort share$|$; patient overlap = share of held-out rows whose patient is also in the training part.}
+\label{tab:sampling}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+scheme & mean dev. (pp) & sd dev. (pp) & max dev. (pp) & mean held-out rows & sd held-out rows & patient overlap \\
+\midrule
+random\_row & 0.1680 & 0.1472 & 0.5528 & 19869.0 & 0.0 & 0.4153 \\
+stratified\_row & 0.0008 & 0.0000 & 0.0008 & 19869.0 & 0.0 & 0.4143 \\
+random\_group & 0.1731 & 0.1158 & 0.4710 & 19847.5 & 108.8 & 0.0000 \\
+stratified\_group & 0.0016 & 0.0023 & 0.0085 & 19869.4 & 1.7 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Validation comparison of trees and ensembles with the Q2 reference. Fit time includes preprocessing; inference = scoring 19{,}867 validation rows.}
+\label{tab:q4val}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+model & Acc. & Macro-F1 & R$_1$ & P$_1$ & ROC-AUC & PR-AUC & fit (s) & ms / 1k pred. & cores & leaves \\
+\midrule
+DecisionTree & 0.8283 & 0.5732 & 0.2422 & 0.2442 & 0.6536 & 0.1977 & 1.11 & 3.53 & 1 & 33 \\
+RandomForest & 0.8331 & 0.5736 & 0.2324 & 0.2500 & 0.6598 & 0.2136 & 5.97 & 6.92 & 16 & 18{,}037 \\
+RandomForest (n\_jobs=1) & -- & -- & -- & -- & -- & -- & 31.41 & 12.49 & 1 & -- \\
+AdaBoost & 0.8196 & 0.5717 & 0.2581 & 0.2346 & 0.6559 & 0.2003 & 21.38 & 34.06 & 1 & 1{,}000 \\
+GradientBoosting & 0.8307 & 0.5761 & 0.2444 & 0.2507 & 0.6602 & 0.2089 & 7.56 & 3.91 & 1 & 783 \\
+LogReg (Q2 reference) & 0.8321 & 0.5751 & 0.2386 & 0.2508 & 0.6554 & 0.2029 & 1.56 & 4.80 & 1 & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
